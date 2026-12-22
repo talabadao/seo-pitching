@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://artemisdigital.com/schemas/pitch-input.schema.json",
+  "title": "SEO/GEO Pitch Input Brief",
+  "description": "The working brief the pitching agent assembles from Asana + research and reuses across all 5 tabs. Save as output/<client-slug>.brief.json (gitignored).",
+  "type": "object",
+  "required": ["client", "website", "domain", "market"],
+  "properties": {
+    "client": { "type": "string", "description": "Client/brand name" },
+    "website": { "type": "string", "description": "Live https URL" },
+    "domain": { "type": "string", "description": "Bare domain, e.g. sydneylodges.com" },
+    "industry": { "type": "string" },
+    "positioning": { "type": "string", "description": "One-line market positioning" },
+    "location": { "type": "string", "description": "Primary location" },
+    "targetMarkets": { "type": "array", "items": { "type": "string" } },
+    "targetLanguages": { "type": "array", "items": { "type": "string" } },
+    "targetCustomers": { "type": "array", "items": { "type": "string" } },
+    "competitors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "domain": { "type": ["string", "null"] },
+          "sessionsPerMonth": { "type": ["number", "string", "null"], "description": "Estimated monthly organic sessions (number or '1.2K')" }
+        }
+      }
+    },
+    "market": {
+      "type": "object",
+      "required": ["country", "language"],
+      "properties": {
+        "country": { "type": "string", "description": "ISO country code for SERP/GEO, e.g. 'au', 'vn'" },
+        "language": { "type": "string", "description": "Language code, e.g. 'en', 'vi'" },
+        "additionalMarkets": { "type": "array", "items": { "type": "string" }, "description": "e.g. ['NZ','UK','US'] for multi-market overview" }
+      }
+    },
+    "seedKeywords": { "type": "array", "items": { "type": "string" } },
+    "scope": { "type": "array", "items": { "type": "string" }, "description": "Potential SEO scope of work (from Asana)" },
+    "budget": { "type": ["number", "null"], "description": "Internal — keep off the client Sheet unless asked" },
+    "owner": { "type": "string", "description": "Sales PIC / AM pitching this" },
+    "asanaTaskUrl": { "type": "string" },
+    "pitchingFileUrl": { "type": "string", "description": "Target/final Google Sheet URL" },
+    "sources": {
+      "type": "object",
+      "description": "Provenance so the Sheet can cite each block.",
+      "properties": {
+        "fromAsana": { "type": "array", "items": { "type": "string" } },
+        "fromResearch": { "type": "array", "items": { "type": "string" } },
+        "semrushScreenshots": { "type": "array", "items": { "type": "string" } },
+        "screamingFrogExport": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

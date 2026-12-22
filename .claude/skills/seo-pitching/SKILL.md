@@ -1,0 +1,109 @@
+---
+name: seo-pitching
+description: >-
+  Produce a standardised SEO/GEO pitch for a client as a 5-tab Google Sheet (General Information,
+  Overview, Keywords, Performance Forecast, Technical) plus an AI-visibility GEO snapshot. Use when
+  the team member wants to "run a pitch", "make a pitching sheet", "build an SEO/GEO proposal", or
+  points at an Asana pitch task. Pulls input from Asana, enriches with DataForSEO + web research +
+  pasted Semrush screenshots, forecasts with scripts/forecast.mjs, audits with Screaming Frog /
+  scripts/crawler.mjs, and fills a cloned master Google Sheet template.
+---
+
+# SEO/GEO Pitching Agent
+
+You are building a client pitch for Artemis Digital. The deliverable is a **Google Sheet** (cloned from
+the master template) with 5 tabs, plus a **GEO visibility snapshot**. Follow this workflow. Read the
+referenced files in `references/` as you reach each step — they hold the exact column layouts, formulas
+and prompts. **Obey the data-integrity rules in `CLAUDE.md`: never fabricate numbers; always cite sources.**
+
+## 0. Confirm scope before you start
+
+Ask the member (or read from their request):
+- Which **Asana task** (paste link) OR a manual client brief? → `references/01-asana-input.md`
+- **Market/country + language** (e.g. Australia / en, Vietnam / vi+en).
+- **Seed keywords or competitor domains** they already have, and any **Semrush/Screaming Frog exports** to paste.
+- Are we running on **Desktop** (so the technical crawler can run) or cloud (paste a Screaming Frog export instead)?
+- Confirm the **GEO snapshot** keys are set (`OPENAI_API_KEY`, `SERPAPI_KEY`) — else run it later / on Desktop.
+
+Then restate the plan in one short paragraph and proceed.
+
+## 1. Gather inputs (Asana → brief)
+
+Read the Asana task with the Asana connector and map its custom fields to the brief. Fields include:
+Client name, Client website, Industry, Primary Location(s), Languages to target, Audiences to target,
+Potential SEO Scope, Estimated Budget, Pitching File. See `references/01-asana-input.md` for the exact
+mapping and how to fill gaps with web research. Save a working brief (you'll reuse it across tabs).
+
+## 2. Tab: General Information → `references/02-general-information.md`
+
+Client, Website, Industry, Positioning, Location, Target Customers, Target Languages, Target Markets,
+and a Competitor list (with sessions/month). Combine Asana + website research + competitor discovery
+(DataForSEO `competitors`). This tab is the brief the whole pitch hangs on.
+
+## 3. Tab: Overview (current status + GEO) → `references/03-overview.md`
+
+- **Current SEO performance**: representative non-branded keywords with current ranking + volume + country
+  (DataForSEO `ranked-keywords`; or rebuild from a pasted Semrush screenshot — credit Semrush).
+- **Current organic performance** by market (branded vs non-branded traffic, total keywords, top-10).
+- **AI Visibility %** + **GEO Report link** from the GEO snapshot (step 7).
+- **Challenges** (Content + Technical, each with a Source tag), **Goals**, and the **KPI framework**.
+- For every pasted Semrush screenshot: extract the numbers, rebuild as native cells/mini-charts, and
+  write "Source: Semrush (screenshot, <date>)". See `references/data-sources.md`.
+
+## 4. Tab: Keywords → `references/04-keywords.md`
+
+Group potential keywords by **Topic** (e.g. `Adventure Tour//Java`) with **Volume**, prioritised by
+commercial/buyer intent and the client's core categories. Build from seed keywords and competitor
+rankings via `scripts/dataforseo.mjs keyword-ideas` / `search-volume` / `ranked-keywords`, or from a
+pasted Semrush keyword list. Columns: Topic | Keywords | Volume | Note.
+
+## 5. Tab: Performance Forecast → `references/05-performance-forecast.md`
+
+Compute the deterministic 12-month Organic + AI forecast — **only** via the script:
+
+```bash
+node scripts/forecast.mjs --baseline <current_organic_per_mo> --addressable <sum_target_volumes> --json
+```
+
+Put the 12-month organic + AI-search ramp, the CTR tier table, and the commercial impact into the tab.
+Overlay competitor **seasonality** for the monthly shape as described in the reference. Never hand-edit
+the numbers. (The reference explains the two forecast methodologies and which to use.)
+
+## 6. Tab: Technical → `references/06-technical.md`
+
+- **Desktop**: `node scripts/crawler.mjs https://<client-site> --max 80 --out output/tech.json`
+- **Or** parse a pasted/exported Screaming Frog CSV.
+Fill the tab with: Issue Name | Issue Type | Issue Priority | URLs | % of Total | Impact | Description |
+How To Fix — every row tagged from `templates/screaming-frog/issue-taxonomy.json`. Add the health score
+and P1/P2/P3 counts to the Overview "Challenges/Technical" section.
+
+## 7. GEO snapshot (AI visibility) → `references/geo-snapshot.md`
+
+```bash
+node scripts/geo-snapshot.mjs --brand "<Client>" --domain <domain> --market "<Market>" \
+  --country <cc> --language <ll> --generate-prompts 30 --out output/geo.json
+```
+
+Produces visibility %, share of voice, per-engine, competitor ranking, prompt coverage gaps and citation
+sources. Put the headline visibility % and competitor ranking into the Overview tab; decide with the
+member whether to **embed** the full snapshot as extra rows/charts in the Sheet or **link** to the rich
+PDF/HTML (the "2 versions + link" option). Default: embed the summary table + chart, link the full report.
+
+## 8. Assemble the Google Sheet → `references/sheet-build.md`
+
+Clone the **master template** (Drive `copy_file`), rename `[SEO/GEO Proposal] <Client>`, then fill each
+tab with `update_values` / `update_formulas` using the data gathered above. Keep the template's formatting,
+colours and charts. Write the final Sheet URL back into the Asana task's **Pitching File** field and post a
+short summary comment.
+
+## 9. Hand off
+
+Give the member: the Sheet link, the GEO snapshot link/section, the forecast assumptions, and a short list
+of the 3 sharpest talking points for the pitch. Ask what to refine — this skill improves through feedback.
+
+---
+
+### Guardrails (restate before finishing)
+- No fabricated metrics; blanks over guesses; every number sourced and cited.
+- Forecast only from `scripts/forecast.mjs`. Technical issues only from the taxonomy.
+- Don't commit client data or `.env`. Outputs live in Google Sheets + gitignored `output/`.

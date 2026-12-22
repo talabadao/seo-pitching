@@ -1,0 +1,42 @@
+# Reference: Tab 2 — Overview (current status + GEO)
+
+Mirrors the master template's **Overview** tab. Four blocks: current SEO performance, current organic
+performance by market, the AI/GEO summary, and the narrative (Challenges / Goals / KPI framework).
+
+## Block A — Current SEO Performance (a sample keyword table)
+Columns: **Type | Keyword | Ranking | Volume | Country**. ~6–10 representative **non-branded** buyer
+keywords the client already ranks for (mix of good and poor positions to show the gap).
+- Source: `scripts/dataforseo.mjs ranked-keywords <domain> --location <market> --limit 200`
+  → pick representative rows (highest volume / highest commercial intent / notable positions).
+- Or rebuild from a pasted Semrush "Organic Positions" screenshot — credit Semrush.
+- `Type` = branded / non-branded (classify by whether the keyword contains the brand name).
+
+## Block B — Current Organic Performance (by market)
+A small matrix: rows = metrics, columns = target markets (e.g. AU | NZ | UK | US).
+Rows: `Organic traffic per month - branded keywords`, `… - non-branded keywords`,
+`Total keyword ranking`, `Total keyword in top 10`.
+- Source: `scripts/dataforseo.mjs domain-overview <domain>` per market (run once per `--location`), or a
+  Semrush domain overview screenshot. Branded vs non-branded split: classify ranked keywords by brand match.
+
+## Block C — AI / GEO summary (the GEO integration point)
+Two cells the master template already has:
+- **AI Visibility** = the client's visibility % from `output/geo.json` → `headline.visibilityPct`.
+- **GEO Report** = title/link of the snapshot, e.g. "<Client>: GEO visibility snapshot".
+Decide with the member: embed the GEO summary table + chart here (see `geo-snapshot.md` → "Embed in Sheet"),
+or link the full PDF/HTML. Default: embed summary + chart, link the full report.
+
+## Block D — Narrative
+- **CHALLENGES** split into **Content** and **Technical**, each item with a **Source** tag in the next column
+  (`Data` for tool-derived, or `Semrush`/`Screaming Frog`/`GEO snapshot`). Pull Technical challenges from the
+  crawler/Screaming Frog output (the top P1/P2 issues) and GEO gaps from `output/geo.json`.
+- **GOALS** — 3–4 commercial goals (rank-first on buyer queries, capture direct bookings, appear in AI
+  planning, reduce OTA dependence). Ground them in the data above.
+- **OUR SUCCESS MEASURE BY** — the KPI framework (keep the template's four groups):
+  1. Visibility/KPI (LLM traffic, organic traffic, prompts tier 10–50, GG AI Overview, rankings)
+  2. Acquisition – Organic (bounce rate, time on page)
+  3. Brand visibility (brand search volume, share of search)
+  4. Lead-gen (leads / key events)
+
+## Rules
+- Every number carries a source. Challenges must trace to a tool run or a pasted export.
+- Keep challenge statements to 1–2 sentences, concrete and specific to this site.
