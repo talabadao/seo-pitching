@@ -1,17 +1,27 @@
 # Reference: Tab 5 — Technical (audit)
 
-Mirrors the master template's **Technical** / **Technical Issuse** tab, which matches a Screaming Frog
-issues export. Every row is tagged from `templates/screaming-frog/issue-taxonomy.json`.
+The master's **Technical** tab (Sydney Lodges layout) is **consultative recommendations**, not a raw
+Screaming Frog dump. The crawler / SF export is the *evidence layer*; the agent turns findings into
+prioritised, client-readable recommendations. Every recommendation still traces to a taxonomy issue id.
 
-## Columns (exact order)
-`Issue Name | Issue Type | Issue Priority | URLs | % of Total | Description | How To Fix`
-Internally also keep `Impact` (SEO + GEO | GEO | SEO | GEO + UX) and `Sample URLs`; add `Impact` as an
-extra column on the Sheet if the member wants it (the PDF proposal uses it).
+## Columns (master layout — headers row 1, write from row 2)
+`Priority | Recommendation | What to do | Expected impact | Effort | Theme | What's wrong, in plain terms`
 
-- **Issue Type**: `❗️Issue` | `⚠️Warning` | `Opportunity` (taxonomy `issueType`).
-- **Issue Priority**: `High` | `Medium` | `Low` (taxonomy `priority`; Sheet also maps High→P1, Medium→P2, Low→P3).
-- **URLs**: count of affected URLs. **% of Total**: URLs ÷ pages crawled.
-- Sort rows by priority (High→Low), then by URL count desc.
+- **Priority**: `P0 – Critical` | `P1 – High` | `P2 – Medium` (map taxonomy High→P0/P1, Medium→P1/P2, Low→P2;
+  a High issue that blocks indexing/AI citation = P0).
+- **Recommendation**: the action, one line (e.g. "Add accommodation, room, offer, review and FAQ structured data").
+- **What to do**: concrete numbered steps (specific to this site — real URLs, counts, page names from the crawl).
+- **Expected impact**: why it matters for SEO/GEO (tie to the buyer queries / AI answers at stake).
+- **Effort**: `Low (days)` | `Medium (1–2 weeks)` | `Medium (2–3 weeks)` | `High`.
+- **Theme**: e.g. `Identity & AI visibility`, `Crawl hygiene`, `Content`, `Technical base`.
+- **What's wrong, in plain terms**: a short plain-English summary (the first P0 row can carry a "quick wins vs
+  bigger fixes" overview, as in the reference sheet).
+- Sort rows P0 → P1 → P2.
+
+Group related taxonomy issues into one recommendation (e.g. all "Outside `<head>`" issues → one "fix head
+placement" recommendation; 57 × 4xx + redirect chains → one "fix migration 404s/redirects" recommendation).
+Keep the underlying issue ids + counts in `output/<client>.tech.json` for the evidence trail and for the
+Overview → CHALLENGES → Technical bullets.
 
 ## Two ways to get the data
 

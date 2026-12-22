@@ -10,14 +10,20 @@
   - `crawler.mjs` (SF-style; smoke-tested on a live site).
 - `schema/` (pitch-input + copied proposal-data), Screaming Frog `issue-taxonomy.json`, input template.
 
-## Phase 2 — Standardise the Google output template ← next
-- [ ] **Create/designate the master template** Sheet (model on `SEO/GEO Proposal - Sydney Lodges`), owned by
-      an account the team's Claude Code can clone. Record its id in `references/sheet-build.md`.
-- [ ] Lock the exact cell ranges + formulas per tab; add native charts (GEO competitor bar, forecast stacked).
-- [ ] Decide & implement the **forecast methodology** for the Sheet (deterministic vs seasonality hybrid).
-- [ ] Decide the **GEO-in-sheet** format (embed summary+chart and/or link full report) and wire it.
-- [ ] `scripts/sf-import.mjs` — parse a Screaming Frog Issues CSV → tab rows.
-- [ ] Semrush screenshot → native-chart rebuild recipe (concrete steps/example).
+## Phase 2 — Standardise the Google output template ◐ (mostly done)
+- [x] **Master template created** — `MASTER - SEO/GEO Pitch Template`
+      (`1eyPvoTidasCIzkO2QSATc3hhx59yRbCkG2-rDxSUUHE`, owned by tin@artemisdigital.com), a cleaned copy of the
+      Sydney Lodges template. Id + sheet ids + full cell map recorded in `references/sheet-build.md`.
+- [x] Cell ranges + formulas per tab locked (delta `=E−D` formula preserved; all refs in sheet-build.md).
+- [x] **Forecast methodology = deterministic** — mapped onto the master's Historical/Conservative/Optimistic
+      (Conservative = default run, Optimistic = higher-scenario run) + AI Visibility-% ramp.
+- [x] **GEO-in-sheet = embed summary + link** — inline AI Visibility % + GEO Report link, plus a GEO embed
+      block added to Overview (`D30↓`: competitor ranking, by-engine, cited sources, full-report link).
+- [ ] Add native charts to the master: forecast (Historical/Conservative/Optimistic) line + AI-Visibility line
+      already exist in the Sydney Lodges copy; add the GEO competitor bar chart to the master (currently the
+      agent adds it at fill time).
+- [ ] `scripts/sf-import.mjs` — parse a Screaming Frog Issues CSV → Technical recommendations.
+- [ ] Semrush screenshot → native-chart rebuild recipe (concrete worked example).
 
 ## Phase 3 — Test on a live Asana pitch & iterate
 - [ ] Run end-to-end on one real task from *SEOGEO Pitching (Consultant & AEs)*.

@@ -1,17 +1,19 @@
 # Reference: Tab 3 — Keywords (potential keywords by topic)
 
-Mirrors the master template's **Keywords** / **Potential Keywords** tab.
+Mirrors the master template's **Keywords** tab (the evolved Sydney Lodges layout).
 
-## Columns
-`Topic | Keywords | Volume | Note`
+## Columns (master layout — write from row 3, headers in row 2, col B onward)
+`Category | Sub-Category | Keyword (EN) | Search volume | Type | Matched URL on Website`
 
-- **Topic** uses the `Category//Sub` convention seen in real sheets, e.g. `Adventure Tour//Java`,
-  `Trekking Tour//Flores`, `Hiking Tour//Java`. Only the first keyword row of a topic carries the Topic
-  label (the cell is left blank for subsequent rows in that topic group).
-- **Keywords** — one buyer/commercial keyword per row, grouped under its topic, ordered by volume desc.
-- **Volume** — monthly search volume. Use the exact number, or the `1-10` band for very-low-volume terms
-  (matches Semrush/DataForSEO low-volume display).
-- **Note** — optional (intent, seasonality, "competitor ranks #1", etc.).
+- **Category** = top-level priority cluster, e.g. `Branded`, `Accommodation`, `Meetings & Events`, `Offer`.
+  Only the first row of a category carries the label (blank for subsequent rows in that group).
+- **Sub-Category** = the intent/segment within the category, e.g. `Family`, `Couple`, `Location`,
+  `Business Hotel`, `Wedding Hotel`. Blank after the first row of a sub-group.
+- **Keyword (EN)** — one buyer/commercial keyword per row, grouped under its category/sub, volume desc.
+- **Search volume** — monthly volume. Exact number, or the `1-10` band for very-low-volume terms.
+- **Type** — the page type that should own it: `Page`, `Blog`, or `Blog/Page`.
+- **Matched URL on Website** — the existing client URL that targets it (blank = content gap → new page needed).
+  Find matches from the `ranked-keywords`/site crawl; a blank here is a strong pitch point ("no page for this").
 
 ## How to build the list
 1. Start from **seed keywords** (member input / Asana scope) and **competitor-ranked keywords**:
@@ -22,14 +24,16 @@ Mirrors the master template's **Keywords** / **Potential Keywords** tab.
    - Or ingest a pasted Semrush keyword export (credit Semrush) — see `data-sources.md`.
 2. **Filter to commercial/buyer intent** relevant to the client's core categories. Drop pure-informational
    and off-category terms. Prefer: transactional, package, commercial, and local-intent keywords.
-3. **Cluster into topics** by product/service category and location (the `Category//Location` pattern).
-   Order topics by priority (core revenue categories first), keywords within a topic by volume.
-4. Keep branded terms separate/minimal — the pitch is about **non-branded** growth headroom.
+3. **Cluster into Category → Sub-Category** by product/service line and buyer segment/intent (e.g.
+   `Accommodation → Location`, `Accommodation → Family`, `Meetings & Events → Business Hotel`,
+   `Offer`). Order categories by revenue priority; keywords within a sub-group by volume desc.
+4. Keep a small **Branded** group at the top (brand terms), but the pitch is about **non-branded** headroom —
+   that's the growth story and the forecast input.
 
 ## Priority & intent (for the forecast + talking points)
-Tag each topic cluster with a priority (`P1 · Core`, `P1 · High AOV`, `P2 · Growth`, `P3 · Expand`) and note
-the dominant intent (`Transactional | Commercial | Package | Local`). The **sum of cluster monthly volumes
-is the `--addressable` input** to the forecast (step 5) — keep it consistent.
+Treat the top categories as priority clusters (core revenue first). Note dominant intent per cluster
+(`Transactional | Commercial | Package | Local`). The **sum of the non-branded keyword volumes is the
+`--addressable` input** to the forecast (step 5) — keep it consistent with what's on this tab.
 
 ## Rules
 - Real volumes only (tool or export). Never invent volumes; use the `1-10` band when that's all that's known.

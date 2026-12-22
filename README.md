@@ -92,6 +92,10 @@ See `CLAUDE.md`.
 
 ## Status
 
-Phase 1 (this repo) = scaffold + working scripts + skill + references. Phase 2 = standardise the master
-Google Sheet template and the sheet-fill automation. Phase 3 = test on a live Asana pitch and iterate. See
-`docs/roadmap.md`.
+- **Phase 1 ✅** — scaffold + working scripts + skill + references.
+- **Phase 2 ◐** — master template built (`MASTER - SEO/GEO Pitch Template`, cleaned copy of Sydney Lodges);
+  deterministic forecast + GEO-embed wired into the tab layout (see `references/sheet-build.md`). Remaining:
+  GEO bar chart on the master, `sf-import.mjs`, Semrush-rebuild recipe.
+- **Phase 3** — test end-to-end on a live Asana pitch and iterate.
+
+See `docs/roadmap.md`.

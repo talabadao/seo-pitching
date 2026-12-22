@@ -18,12 +18,31 @@ node scripts/forecast.mjs \
 Output = `{ baselineMonthly, assumptions{ ctrTiers }, months[12]{organic,aiSearch}, commercialImpact }`.
 Run `node scripts/forecast.mjs --self-test` to confirm the engine (Trek Indonesia → M12 organic 592).
 
-## What goes in the tab
-1. **Assumptions line** — addressable volume, coverage %, blended CTR.
-2. **CTR tier table** — Top 1–3 / 4–5 / 6–10 / blended (from `assumptions.ctrTiers`).
-3. **12-month ramp** — a row of M1…M12 for Organic and a row for AI-Search (stacked column/area chart).
-4. **Milestones** — Current → Month 6 → Month 12 totals.
-5. **Commercial impact** — `commercialImpact.month12Enquiries` @ the CVR.
+## Master tab layout (Sydney Lodges structure) — map the script onto these columns
+The master's **Performance Forecast** tab has two mini-tables:
+
+**Organic Traffic** (`C`=Month, `D`=Historical, `E`=Conservative, `F`=Optimistic, `G`=`=E−D` formula):
+- `C4:C15` **Month** — set the trailing 12 months (the run month back 11), e.g. Dec…Nov.
+- `D4:D15` **Historical** — last-12-months actual organic/month (DataForSEO `domain-overview` historical,
+  or a Semrush "Traffic" screenshot — credit it). This is the real baseline line.
+- `E4:E15` **Conservative** — the **deterministic** forecast ramp (default flags). Run:
+  `node scripts/forecast.mjs --baseline <current_organic> --addressable <sum_volumes> --json` → use
+  `months[].organic` as the 12-month conservative ramp.
+- `F4:F15` **Optimistic** — a second run with a higher scenario, e.g. `--coverage 80 --ctr 6.5` → its
+  `months[].organic`. (Optimistic ≥ Conservative every month.)
+- `G` is the pre-set `=E−D` delta formula — **don't overwrite it**.
+
+**AI Visibility (%)** (`J`=Month, `K`=Forecast):
+- `J4:J15` same 12 months. `K4:K15` = a visibility-% ramp from **current GEO visibility**
+  (`output/geo.json` → `headline.visibilityPct`) up to a 12-month target (e.g. +15–20 pts, stepped like the
+  template's 45→65). This column tracks **AI visibility %**, not AI traffic.
+
+> The script also returns an AI-**traffic** ramp (`months[].aiSearch`) and `commercialImpact` — keep those in
+> `output/<client>.forecast.json` for talking points / the ai-brand-mention PDF; the Sheet tab itself uses the
+> visibility-% column above. If the team later wants AI-traffic columns on the Sheet, add them from `aiSearch`.
+
+Put the **assumptions + CTR tier table** (from `assumptions.ctrTiers`) in a note or a small block beside the
+tab so the forecast is transparent, and state the data source for Historical.
 
 ## Two methodologies — know the difference
 There are **two** forecast models in the Artemis world; don't mix their numbers silently:

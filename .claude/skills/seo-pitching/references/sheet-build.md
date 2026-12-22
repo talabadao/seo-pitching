@@ -4,15 +4,55 @@ The output is a Google Sheet cloned from a **master template** and filled via th
 (no OAuth scripts needed — the member's Claude Code has Drive + Sheets connectors).
 
 ## Master template
-> **TODO (Phase 2):** create/designate the canonical master and record its ID here.
-> Current reference (the newest real template to model the master on):
-> `SEO/GEO Proposal - Sydney Lodges` → `1N6THhd7Sbma2GWg5kqcNYzZ5IIS-jlHK4Y542QEGlCw`
-> Tabs: **General Information · Overview · Keywords · Performance Forecast · Technical**.
+**The canonical master (clone this per client):**
+```
+MASTER_TEMPLATE_ID = "1eyPvoTidasCIzkO2QSATc3hhx59yRbCkG2-rDxSUUHE"
+# "MASTER - SEO/GEO Pitch Template (do not edit — clone per client)"
+# Owner: tin@artemisdigital.com. Built by cleaning a copy of the Sydney Lodges template.
+```
+It has 5 tabs with sample data removed (headers, labels, the KPI framework, formulas and formatting kept).
+Sheet (tab) ids in the master — **but after you clone, read the clone's own ids fresh** with
+`get_spreadsheet` (`fields: sheets.properties`), don't assume these:
 
-Set the chosen master id once standardised:
-```
-MASTER_TEMPLATE_ID = "<fill in Phase 2>"
-```
+| Tab | sheetId (master) |
+| --- | --- |
+| General Information | 229095277 |
+| Overview | 0 |
+| Keywords | 2146979944 |
+| Performance Forecast | 554803651 |
+| Technical | 194415135 |
+
+Reference (filled example, read-only — do **not** clone): `SEO/GEO Proposal - Sydney Lodges`
+(`1N6THhd7Sbma2GWg5kqcNYzZ5IIS-jlHK4Y542QEGlCw`).
+
+## Cell map (where to write each tab — master layout)
+Write into these ranges after cloning (A1 notation; quote tab names with spaces, e.g. `'General Information'!B3`).
+
+**General Information** — labels in col A (rows 3–11), write values in **B** (competitor sessions in **C**):
+`B3` Client · `B4` Website · `B5` Industry · `B6` Positioning · `B7` Location · `B8` Target Customers ·
+`B9` Target Languages · `B10` Target Markets · `B11:C13` Competitor name (B) + sessions/mo (C).
+
+**Overview**
+- Block A (sample keywords): headers `C2:G2`; data `C3:G8` (Type, Keyword, Ranking, Volume, Country).
+- Block B (organic by market): labels `I2:I5`, market headers `J1:M1` (AU/NZ/UK/US — rename as needed), values `J2:M5`.
+- GEO inline: `E9` AI Visibility %, `E10` GEO Report title/link.
+- Challenges: Content items `D16:D17` (Source in `E16:E17`); Technical items `D19:D20` (Source `E19:E20`).
+- Goals: `D24:D27`. KPI framework (`I15`) is pre-filled — leave it.
+- **GEO embed block** (added to the master): `D30` title; competitor ranking header `D32:H32`
+  (Brand, Visibility %, Share of Voice %, Listed first, Role), rows `D33:H38`; by-engine `D40:E42`;
+  cited sources `D44:E49`; full-report link `D51`/`E51`.
+
+**Keywords** — headers `B2:G2`; data from `B3` down:
+`B` Category · `C` Sub-Category · `D` Keyword (EN) · `E` Search volume · `F` Type (Page/Blog) · `G` Matched URL.
+
+**Performance Forecast**
+- Organic: months `C4:C15` (set the trailing-12 months), `D` Historical, `E` Conservative, `F` Optimistic,
+  `G` = `=E−D` (formula already there — don't overwrite). Write `D4:F15`.
+- AI Visibility %: months `J4:J15`, forecast `K4:K15`.
+
+**Technical** — headers `A1:G1`; recommendations from `A2` down:
+`A` Priority (P0/P1/P2) · `B` Recommendation · `C` What to do · `D` Expected impact · `E` Effort ·
+`F` Theme · `G` What's wrong, in plain terms.
 
 ## Steps
 1. **Clone** the master (Drive connector `copy_file`): source = `MASTER_TEMPLATE_ID`,
