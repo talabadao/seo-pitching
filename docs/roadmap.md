@@ -25,10 +25,16 @@
 - [ ] `scripts/sf-import.mjs` — parse a Screaming Frog Issues CSV → Technical recommendations.
 - [ ] Semrush screenshot → native-chart rebuild recipe (concrete worked example).
 
-## Phase 3 — Test on a live Asana pitch & iterate
-- [ ] Run end-to-end on one real task from *SEOGEO Pitching (Consultant & AEs)*.
-- [ ] Review the produced Sheet with the team; collect feedback.
-- [ ] Tighten SKILL.md + references from real output; add an `examples/` golden run.
+## Phase 3 — Test on a live Asana pitch & iterate ◐ (run 1 done → continue on Desktop)
+See **`docs/HANDOFF.md`** for the full Desktop agenda (artifacts, decisions, TODOs).
+- [x] Run 1 (cloud, partial): JW Marriott Hotel Jakarta Dining — cloned master, filled General Information +
+      Keywords skeleton + Overview Goals/Challenges; metric cells marked pending Desktop.
+- [x] Caught & fixed the inherited merged-cell bug in the master.
+- [x] Feedback captured: Keywords = Semrush-export-driven (filter, don't generate); competitors via SERP API;
+      template needs a readability reformat → folded into references + `HANDOFF.md`.
+- [ ] **On Desktop:** reformat the master template (readability), run JW Marriott end-to-end with real data
+      (DataForSEO + Semrush export + GEO + crawler + forecast), tighten the skill, decide Asana write-back.
+- [ ] Add `scripts/sf-import.mjs`; add an `examples/` golden run once the real sheet is complete.
 - [ ] Repeat until a consultant can run a pitch unattended and trust the result.
 
 ## Phase 4 — Parity & polish (optional)

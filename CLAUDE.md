@@ -52,3 +52,4 @@ Keys live in `.env` (see `.env.example`). Never commit `.env`.
 - Branch for changes to this repo: `claude/<topic>-<timestamp>`; never push to `main` without asking.
 - Per-client outputs (snapshot JSON, crawl JSON) go in a gitignored `output/` dir, not into git.
 - Golden master template (to clone per client): see `references/sheet-build.md`.
+- Continuing work / current state / open TODOs: see `docs/HANDOFF.md`.

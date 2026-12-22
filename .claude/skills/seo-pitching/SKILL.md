@@ -37,8 +37,10 @@ mapping and how to fill gaps with web research. Save a working brief (you'll reu
 ## 2. Tab: General Information → `references/02-general-information.md`
 
 Client, Website, Industry, Positioning, Location, Target Customers, Target Languages, Target Markets,
-and a Competitor list (with sessions/month). Combine Asana + website research + competitor discovery
-(DataForSEO `competitors`). This tab is the brief the whole pitch hangs on.
+and a Competitor list (with sessions/month). Combine Asana + website research. **Discover competitors from the
+SERP**: run `scripts/dataforseo.mjs serp "<main keyword>"` for the core product/service keywords, aggregate the
+ranking domains, and combine with any competitors named in the Asana notes (see `references/02-general-information.md`).
+This tab is the brief the whole pitch hangs on.
 
 ## 3. Tab: Overview (current status + GEO) → `references/03-overview.md`
 
@@ -52,10 +54,11 @@ and a Competitor list (with sessions/month). Combine Asana + website research + 
 
 ## 4. Tab: Keywords → `references/04-keywords.md`
 
-Group potential keywords by **Topic** (e.g. `Adventure Tour//Java`) with **Volume**, prioritised by
-commercial/buyer intent and the client's core categories. Build from seed keywords and competitor
-rankings via `scripts/dataforseo.mjs keyword-ideas` / `search-volume` / `ranked-keywords`, or from a
-pasted Semrush keyword list. Columns: Topic | Keywords | Volume | Note.
+**Primary input = the member's Semrush keyword export** (CSV/XLSX or pasted). Your job is to **filter +
+cluster** it — do not generate a list from scratch. **If no keyword file has been provided, ask for it first.**
+Filter to commercial/buyer intent, then group by `Category → Sub-Category` (ordered by revenue priority).
+DataForSEO is supplementary (fill missing volumes, find Matched URLs, expand a thin seed). Columns:
+`Category | Sub-Category | Keyword (EN) | Search volume | Type | Matched URL`. See `references/04-keywords.md`.
 
 ## 5. Tab: Performance Forecast → `references/05-performance-forecast.md`
 

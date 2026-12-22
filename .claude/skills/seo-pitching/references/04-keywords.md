@@ -16,19 +16,26 @@ Mirrors the master template's **Keywords** tab (the evolved Sydney Lodges layout
   Find matches from the `ranked-keywords`/site crawl; a blank here is a strong pitch point ("no page for this").
 
 ## How to build the list
-1. Start from **seed keywords** (member input / Asana scope) and **competitor-ranked keywords**:
-   - `node scripts/dataforseo.mjs ranked-keywords <competitor-domain> --location <market> --limit 300`
-   - `node scripts/dataforseo.mjs keyword-ideas "<seed>" --location <market> --limit 300`
-   - `node scripts/dataforseo.mjs search-volume "kw1,kw2,kw3" --location <market>` to fill volumes for a
-     hand-picked list.
-   - Or ingest a pasted Semrush keyword export (credit Semrush) — see `data-sources.md`.
-2. **Filter to commercial/buyer intent** relevant to the client's core categories. Drop pure-informational
-   and off-category terms. Prefer: transactional, package, commercial, and local-intent keywords.
+> **PRIMARY INPUT = the member's Semrush keyword export.** Do **not** generate a keyword list from scratch.
+> The team runs Semrush (Keyword Magic / Organic Research / competitor Organic Positions) and gives you the
+> export (CSV/XLSX or pasted). Your job is to **filter + cluster**, not invent. **If no keyword file has been
+> provided yet, pause and ask for it** before building this tab (an un-sourced list isn't acceptable).
+
+1. **Ingest the Semrush keyword export** (keyword + volume, and where present intent/KD/URL). Keep Semrush's
+   volumes verbatim and credit the source (`Source: Semrush, <date>`). See `data-sources.md` for ingesting
+   screenshots vs CSV (CSV is far more reliable than OCR — ask for the CSV/XLSX when possible).
+2. **Filter to commercial/buyer intent** relevant to the client's core categories. Drop pure-informational,
+   off-category and irrelevant terms. Prefer transactional, package, commercial and local-intent keywords.
 3. **Cluster into Category → Sub-Category** by product/service line and buyer segment/intent (e.g.
-   `Accommodation → Location`, `Accommodation → Family`, `Meetings & Events → Business Hotel`,
-   `Offer`). Order categories by revenue priority; keywords within a sub-group by volume desc.
+   `Buffet & Brunch → Buffet`, `Chinese Dining → Dim Sum`, `Meetings & Events → Business Hotel`). Order
+   categories by revenue priority; keywords within a sub-group by volume desc.
 4. Keep a small **Branded** group at the top (brand terms), but the pitch is about **non-branded** headroom —
    that's the growth story and the forecast input.
+
+**DataForSEO is supplementary**, not the source of the list: use it only to fill missing volumes
+(`search-volume "kw1,kw2,…"`), expand a thin seed (`keyword-ideas "<seed>"`), pull competitor-ranked keywords
+(`ranked-keywords <competitor-domain>`), or find the **Matched URL** for each keyword. Add localized variants
+(Bahasa/JP/ZH, etc.) when the market needs them — ideally from a Semrush export in that language.
 
 ## Priority & intent (for the forecast + talking points)
 Treat the top categories as priority clusters (core revenue first). Note dominant intent per cluster

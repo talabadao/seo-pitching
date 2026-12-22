@@ -96,6 +96,7 @@ See `CLAUDE.md`.
 - **Phase 2 ◐** — master template built (`MASTER - SEO/GEO Pitch Template`, cleaned copy of Sydney Lodges);
   deterministic forecast + GEO-embed wired into the tab layout (see `references/sheet-build.md`). Remaining:
   GEO bar chart on the master, `sf-import.mjs`, Semrush-rebuild recipe.
-- **Phase 3** — test end-to-end on a live Asana pitch and iterate.
+- **Phase 3 ◐** — run 1 done (JW Marriott Jakarta Dining, partial in cloud); continuing on Desktop to reformat
+  the template, run it end-to-end with real data, and optimize the skill.
 
-See `docs/roadmap.md`.
+**Continuing on Claude Code Desktop? Start with `docs/HANDOFF.md`.** See also `docs/roadmap.md`.

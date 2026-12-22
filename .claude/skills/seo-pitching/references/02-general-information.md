@@ -17,16 +17,34 @@ the whole pitch hangs on. Keep it short, factual, and sourced.
 | Target Markets | bullet list (primary first, `- `) | from Asana "Location to target" |
 | Competitor | name (col B) + "`<N> sessions / month`" (col C) | 3–5 rows; see below |
 
+## Competitor discovery (how to find the competitor set)
+Find competitors **from the SERP**, not from the model's general knowledge. Method, in order:
+1. **Asana notes first** — if the task lists known competitors or "aspirational/benchmark" sites, start there.
+2. **SERP research (primary method).** Run the SERP for the client's **main product/service keywords** and
+   collect who actually ranks:
+   ```
+   node scripts/dataforseo.mjs serp "<main keyword>" --location <market> --depth 10
+   ```
+   Do this for the 5–10 core category keywords (e.g. for a Jakarta hotel-dining client: `buffet jakarta`,
+   `sunday brunch jakarta`, `dim sum jakarta`, `omakase jakarta`, `fine dining mega kuningan`). Aggregate the
+   ranking domains across those SERPs; the domains that recur = the real SERP competitors for this niche.
+   (SERP-on-keywords is better than domain-level competitors for a specific product line like dining.)
+3. **Supplement** with `scripts/dataforseo.mjs competitors <domain>` (domain-level organic competitors) and the
+   member's own input. De-dupe, resolve to brand names, and keep the 3–6 most relevant.
+
+> This cloud sandbox blocks DataForSEO + SerpApi, so the first JW Marriott run used web search as a stand-in.
+> On Desktop, use the SERP method above as the real source.
+
 ## Competitor rows
-List 3–5 real competitors with an estimated monthly sessions figure in col C:
+List 3–6 real competitors; monthly sessions figure in col C:
 ```
 Competitor | St Marks Randwick      | 796 sessions / month
            | The Alison Randwick    | 1.2K sessions / month
            | Pullman Sydney Airport | 4.4K sessions / month
 ```
-Source competitors from: the member's input, Asana, and `scripts/dataforseo.mjs competitors <domain>`.
 Get sessions/month from `scripts/dataforseo.mjs domain-overview <competitor-domain>` (`organicTrafficEstimate`)
-or a pasted Semrush competitor screenshot (credit Semrush). Format large numbers as `1.2K`, `4.4K`.
+or a pasted Semrush competitor screenshot (credit Semrush). Format large numbers as `1.2K`, `4.4K`. Leave
+blank if no data source (don't invent).
 
 ## Rules
 - Prefer specifics over marketing language; a consultant reads this first.
