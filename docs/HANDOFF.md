@@ -36,8 +36,13 @@ the feedback from the first live run.
 ## TODO on Desktop
 
 ### A. Reformat / redesign the master Google Sheet template (readability)
-The current template (inherited from Sydney Lodges) is functional but cluttered. Target a clean, consistent,
-scannable look across all 5 tabs. Observed issues + direction:
+**First pass DONE** (applied to both the master and the JW Marriott clone): column widths, text wrapping,
+frozen header rows, dark section-header bands, light table headers, borders, number formats, and Technical
+priority colour-coding (P0/P1/P2). Design tokens are recorded in `references/sheet-build.md` → "Template
+design / formatting"; a fresh clone now inherits all of this. This was done **without a live visual** — on
+Desktop, open both sheets and fine-tune spacing/colour/column widths to taste. Remaining ideas below.
+
+The original template (inherited from Sydney Lodges) was functional but cluttered. Issues addressed + still open:
 
 - **Consistent layout grid.** Blocks start at inconsistent columns (Overview has blocks at col C, col I, col D).
   Pick one left margin (e.g. a thin col-A gutter, content from col B), consistent column widths, and vertical

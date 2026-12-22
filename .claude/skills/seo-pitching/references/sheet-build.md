@@ -85,6 +85,24 @@ GEO + technical summaries) → Technical → back-fill Overview Challenges from 
 - Keep the template's fonts/colours — don't restyle per client. One brand look for all pitches.
 - Don't delete template helper rows/labels; write into the value cells the template expects.
 
+## Template design / formatting (the master is already styled — clones inherit it)
+The master template has been reformatted for readability, so **a fresh clone comes pre-styled — do not
+re-run the formatting pass**. (The first JW Marriott clone was styled after the fact only because it was
+cloned before the reformat.) Keep to this design language when you add any new block:
+- **Section header band:** background `#2B3038` (rgb 0.169/0.188/0.235), **bold white** text. Used for tab
+  titles, "Current SEO Performance", "Current Organic Performance", CHALLENGES, GOALS, the KPI header, the GEO
+  block header, and every table's top banner (Keywords/Technical/Forecast).
+- **Table header row:** light fill `#EFF1F5` (0.937/0.945/0.961), bold dark text, with a light border.
+- **Borders:** `#D9DCE1` outer, `#EBEDF0` inner — on the Overview tables, Keywords, Forecast, and the GEO table.
+- **Priority colours (Technical, conditional format on col A):** P0 → red `#F5CCCC`, P1 → amber `#FFE6B3`,
+  P2 → grey `#E6E8ED` (all bold).
+- **Number formats:** counts `#,##0`; AI-Visibility forecast `0"%"`; GEO Visibility/SOV `0.0"%"`.
+- **Column widths** are set per tab (wide wrap columns for long prose: Overview col D/I, Technical C/D/G,
+  Keywords D/G). Long-text cells use WRAP + TOP vertical align.
+- **Freezes:** Keywords 2 rows, Technical 1 row, Performance Forecast 3 rows.
+- General Information title cell = `GENERAL INFORMATION`.
+This is a first pass done without a live visual — fine-tune spacing/colour on Desktop where you can see it.
+
 ## Gotchas (learned from the first real run)
 - **Merged cells silently drop writes.** A write to a cell that is *not the top-left* of a merge is ignored
   (no error, value vanishes). The Sydney Lodges source had vertical merges in the **Keywords**
