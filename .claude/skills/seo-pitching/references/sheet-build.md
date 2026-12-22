@@ -84,3 +84,15 @@ GEO + technical summaries) → Technical → back-fill Overview Challenges from 
 - Numbers: `1.2K`, `4.4K` for thousands; percentages with one decimal; volumes exact or the `1-10` band.
 - Keep the template's fonts/colours — don't restyle per client. One brand look for all pitches.
 - Don't delete template helper rows/labels; write into the value cells the template expects.
+
+## Gotchas (learned from the first real run)
+- **Merged cells silently drop writes.** A write to a cell that is *not the top-left* of a merge is ignored
+  (no error, value vanishes). The Sydney Lodges source had vertical merges in the **Keywords**
+  Category/Sub-Category columns; the master's Keywords data body (`B3:G40`) has since been **unmerged** so
+  clones fill cleanly. Still be defensive: after cloning, if a column that should repeat labels (Category/Sub)
+  comes back blank where you wrote a value, unmerge the body first —
+  `update_spreadsheet` → `unmergeCells` over the tab's data range — then re-write. Always read-back a sample
+  range after filling to confirm values landed.
+- **General Information** keeps a styled merge at `C2:D10`; competitor rows start at `B11` (col C = sessions),
+  so they're unaffected. Single-value fields are in col **B** (not merged).
+- **Performance Forecast** `G` column is the `=E−D` delta formula — write `D:F`, never `G`.
