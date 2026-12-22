@@ -22,7 +22,8 @@
 - [ ] Add native charts to the master: forecast (Historical/Conservative/Optimistic) line + AI-Visibility line
       already exist in the Sydney Lodges copy; add the GEO competitor bar chart to the master (currently the
       agent adds it at fill time).
-- [ ] `scripts/sf-import.mjs` — parse a Screaming Frog Issues CSV → Technical recommendations.
+- [x] `scripts/sf-import.mjs` — parse a Screaming Frog Issues CSV → Technical rows + grow the taxonomy
+      (`--update-taxonomy`). Authoritative source for the full issue set (we don't scrape SF's bot-walled site).
 - [ ] Semrush screenshot → native-chart rebuild recipe (concrete worked example).
 
 ## Phase 3 — Test on a live Asana pitch & iterate ◐ (run 1 done → continue on Desktop)
@@ -34,7 +35,7 @@ See **`docs/HANDOFF.md`** for the full Desktop agenda (artifacts, decisions, TOD
       template needs a readability reformat → folded into references + `HANDOFF.md`.
 - [ ] **On Desktop:** reformat the master template (readability), run JW Marriott end-to-end with real data
       (DataForSEO + Semrush export + GEO + crawler + forecast), tighten the skill, decide Asana write-back.
-- [ ] Add `scripts/sf-import.mjs`; add an `examples/` golden run once the real sheet is complete.
+- [x] `scripts/sf-import.mjs` added. [ ] Add an `examples/` golden run once the real sheet is complete.
 - [ ] Repeat until a consultant can run a pitch unattended and trust the result.
 
 ## Phase 4 — Parity & polish (optional)

@@ -42,8 +42,22 @@ row's issue name to a taxonomy `id`. Screaming Frog's own columns already match 
 use the taxonomy only to add the `Impact` (SEO/GEO) tag and to normalise naming. If both A and B exist,
 prefer B's counts and union any extra issue types the crawler found.
 
-> A `scripts/sf-import.mjs` CSV parser is a Phase-2 add; until then, read the pasted CSV directly and map
-> by issue name against `issue-taxonomy.json`.
+Use **`scripts/sf-import.mjs`** to parse the export:
+```bash
+node scripts/sf-import.mjs <issues_export.csv> --out output/tech.json --update-taxonomy
+```
+It reads SF's columns (`Issue Name, Issue Type, Issue Priority, URLs, % of Total, Description, How To Fix`),
+maps each to its taxonomy `id` + SEO/GEO `impact`, sorts by priority, and (with `--update-taxonomy`) adds any
+issue SF reports that isn't in the taxonomy yet (flagged `review:true` so you can set its impact). This is how
+the taxonomy grows to full coverage over time — from real SF exports, not guesses.
+
+### Why we don't scrape screamingfrog.co.uk
+The SF website is behind a bot wall (Cloudflare); bypassing it to scrape the ~300 documented issues is
+off-limits, and unnecessary. **Screaming Frog's own export is the authoritative, always-current source** — it
+already carries the exact Issue Name/Type/Priority/Description/How-To-Fix for every issue found on the crawl.
+So `issue-taxonomy.json` is a curated **starter** (the common + crawler-detectable issues); it fills out to
+SF's complete set as real exports are imported with `--update-taxonomy`. (The committed crawler in
+`scripts/crawler.mjs` only detects the on-page/indexability subset; SF covers the rest.)
 
 ## Feed the Overview tab
 From the audit, push the top 2–3 **P1/High** issues into Overview → CHALLENGES → Technical (each with

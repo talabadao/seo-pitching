@@ -31,6 +31,7 @@ Invoke the skill: **`/seo-pitching`** (or say "run a pitch for <client>"). The s
 - `scripts/dataforseo.mjs` — DataForSEO client (keywords, volume, rankings, competitors, SERP).
 - `scripts/geo-snapshot.mjs` — AI visibility snapshot (OpenAI + SerpApi); `--mock` for a keyless dry run.
 - `scripts/crawler.mjs` — Screaming-Frog-style technical crawler (**run on Desktop**, open network).
+- `scripts/sf-import.mjs` — import a Screaming Frog Issues export (CSV) → Technical rows + grow the taxonomy.
 
 Keys live in `.env` (see `.env.example`). Never commit `.env`.
 

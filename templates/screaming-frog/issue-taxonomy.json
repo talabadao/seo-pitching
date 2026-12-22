@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "source": "https://www.screamingfrog.co.uk/seo-spider/issues/",
-  "note": "Issue dictionary for the Technical tab. Every issue the agent reports (whether parsed from a Screaming Frog export or found by scripts/crawler.mjs) should be tagged with one of these ids so the Sheet stays consistent with Screaming Frog. 'impact' maps each issue to the SEO/GEO channels from the proposal spec (SEO + GEO | GEO | SEO | GEO + UX). 'priority' follows Screaming Frog (High | Medium | Low); the Sheet renders High→P1, Medium→P2, Low→P3. issueType: Issue (❗️Issue) | Warning (⚠️Warning) | Opportunity.",
+  "note": "Issue dictionary for the Technical tab. Every issue the agent reports (whether parsed from a Screaming Frog export or found by scripts/crawler.mjs) should be tagged with one of these ids so the Sheet stays consistent with Screaming Frog. 'impact' maps each issue to the SEO/GEO channels from the proposal spec (SEO + GEO | GEO | SEO | GEO + UX). 'priority' follows Screaming Frog (High | Medium | Low); the Sheet renders High→P1, Medium→P2, Low→P3. issueType: Issue (❗️Issue) | Warning (⚠️Warning) | Opportunity. This is a CURATED STARTER (the common + crawler-detectable issues), not the full ~300 that Screaming Frog documents. We do NOT scrape screamingfrog.co.uk (bot-walled; off-limits). Instead, Screaming Frog's own export is authoritative: run `node scripts/sf-import.mjs <export.csv> --update-taxonomy` to add any issue SF reports that isn't here yet, so this file fills out to SF's full set from real crawls over time.",
   "priorityToSheet": { "High": "P1", "Medium": "P2", "Low": "P3" },
   "categories": [
     "Response Codes", "Security", "URL", "Page Titles", "Meta Description", "H1", "H2",

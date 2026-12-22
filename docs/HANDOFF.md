@@ -67,7 +67,12 @@ The original template (inherited from Sydney Lodges) was functional but cluttere
   competitors, ranked-keywords, search-volume, domain-overview), ingest the Semrush keyword export, run
   `geo-snapshot.mjs`, run `crawler.mjs`, run `forecast.mjs`; fill the sheet; confirm every write landed.
 - Tighten SKILL.md + references from what actually happens in the real run.
-- Add `scripts/sf-import.mjs` (parse a Screaming Frog Issues CSV → Technical recommendations).
+- `scripts/sf-import.mjs` is built — on Desktop, run SF on a client, export the Issues report, and
+  `node scripts/sf-import.mjs <export.csv> --out output/tech.json --update-taxonomy` to produce the Technical
+  rows and grow `issue-taxonomy.json` toward SF's full ~300-issue set. We do **not** scrape screamingfrog.co.uk
+  (it's Cloudflare bot-walled and bypassing it is off-limits); SF's own export is the authoritative source.
+  (Note: `www.screamingfrog.co.uk` / `screamingfrog.co.uk` were added to the Default env allowlist while
+  investigating this — harmless to keep for reading SF docs manually; remove in env settings if you prefer.)
 - Decide the Asana write-back policy (write the Sheet link to the `Pitching File` field + comment) — currently
   held pending your OK.
 
