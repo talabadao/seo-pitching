@@ -15,7 +15,7 @@ Invoke the skill: **`/seo-pitching`** (or say "run a pitch for <client>"). The s
 | --- | --- | --- |
 | General Information | Asana task custom fields + website/competitor research | Asana connector, web research |
 | Overview | Current organic performance + challenges/goals + **AI Visibility %** + GEO link | DataForSEO, GEO snapshot, pasted Semrush screenshots |
-| Keywords | Seed/competitor keyword research grouped by topic | DataForSEO (`keyword-ideas`, `search-volume`), pasted lists |
+| Keywords | Member's **Semrush keyword export** → filtered + clustered (seeds are produced in Phase A from Asana + client site + SERP research) | Semrush export; DataForSEO (volumes/Matched URLs) |
 | Performance Forecast | Deterministic 12-month Organic + AI forecast | `scripts/forecast.mjs` |
 | Technical | Screaming Frog export **or** `scripts/crawler.mjs` (Desktop) | taxonomy in `templates/screaming-frog/` |
 
