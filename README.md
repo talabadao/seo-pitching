@@ -1,102 +1,66 @@
-# SEO/GEO Pitching Agent
+# SEO/GEO pitching for Claude Code
 
-An **AI Pitching Agent** for the Artemis Digital team. Attach this repo to your Claude Code, point it at an
-Asana pitch task, and it builds a standardised **5-tab Google Sheet** pitch + an **AI-visibility GEO
-snapshot** — pulling from Asana, DataForSEO, web research, your pasted Semrush screenshots, a deterministic
-traffic forecast, and a Screaming-Frog-style technical audit.
+Tell Claude which client you are pitching. It researches them, builds the pitch as a Google Sheet, measures how often
+AI recommends them, and hands you a proposal you can edit and send.
 
-It reuses the data model and GEO engine proven in [`artemisconsole/ai-brand-mention`](https://github.com/artemisconsole/ai-brand-mention),
-repackaged so any teammate can run a consistent pitch from Claude Code.
+**Tiếng Việt:** cài theo hai lệnh bên dưới, gõ `/seo-pitching:pitch-setup` để kiểm tra API key, rồi nói với Claude
+bằng tiếng Việt, ví dụ: "chạy pitch cho khách sạn X" hoặc "làm GEO snapshot cho thương hiệu Y".
 
-## The 5 tabs it produces
+## Install
 
-| Tab | What it shows |
+In Claude Code, on any computer:
+
+```
+/plugin marketplace add talabadao/seo-pitching
+```
+```
+/plugin install seo-pitching@artemis
+```
+
+Then type `/seo-pitching:pitch-setup`. It creates your key file, tells you which keys to add and tests them.
+You need [Node.js](https://nodejs.org) 18 or newer. There is nothing else to install.
+
+**Prefer to clone it?** Clone the repo and open Claude Code in it. The same skills are there, as `/pitch-setup`,
+`/geo-snapshot` and `/seo-pitching`. Use one way or the other, or every skill shows up twice.
+
+## Use
+
+| Say | You get |
 | --- | --- |
-| **General Information** | Client/brand profile: industry, positioning, location, audiences, markets, competitors |
-| **Overview** | Current organic performance + ranking keywords vs competitors, Challenges & Goals, **AI Visibility %** + GEO link |
-| **Keywords** | Potential keywords grouped by priority Topic, with volume (commercial/buyer intent) |
-| **Performance Forecast** | Deterministic 12-month **Organic + AI** traffic forecast |
-| **Technical** | Technical audit tagged like Screaming Frog (Issue · Type · Priority · URLs · % · Fix) |
+| "Run a pitch for Harbour Lodge, harbourlodge.com, Australia" or paste an Asana task | A 5-tab Google Sheet, a GEO snapshot and an editable proposal |
+| "GEO snapshot for Harbour Lodge in Sydney" | How often ChatGPT and Google AI name the brand, against its competitors |
+| "Forecast organic traffic from 40 visits a month and 5,900 searches" | A 12-month organic and AI traffic forecast |
 
-## Prerequisites
+A pitch pauses once: Claude gives you seed keywords, you run them in Semrush and send back the export.
 
-**Connectors** (enable in your Claude Code): **Asana**, **Google Drive**, **Google Sheets**, web search.
+## Which keys do I need?
 
-**API keys** — copy `.env.example` → `.env` and fill in:
-- `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` — keyword volume, rankings, competitors, SERPs
-- `OPENAI_API_KEY` + `SERPAPI_KEY` — GEO snapshot (AI visibility)
+| Key | For |
+| --- | --- |
+| `OPENAI_API_KEY` | GEO snapshot (ChatGPT) |
+| `SERPAPI_KEY` | GEO snapshot (Google AI Overview) |
+| `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Competitors, rankings and search volumes |
 
-**Runtime:** Node 18+ (scripts are zero-dependency — no `npm install`). The **technical crawler** needs open
-network, so run it on **Claude Code Desktop** (this cloud sandbox blocks crawling arbitrary sites; paste a
-Screaming Frog export there instead).
+Each person uses their own. For the Google Sheet, turn on the Google Drive and Google Sheets connectors in Claude.
+Asana is optional. The site crawler and most keys need an open network, so use Claude Code on your own computer; a
+cloud session may block them.
 
-## Quickstart
+## The web edition
 
-```bash
-# 0. one-time
-cp .env.example .env   # fill in keys
-node scripts/forecast.mjs --self-test   # sanity check
+[`ai-brand-mention`](https://github.com/artemisconsole/ai-brand-mention) does the GEO snapshot and proposal in the browser, with nothing to
+install. The two share one file format:
 
-# 1. run a pitch (inside Claude Code)
-#    → invoke the skill:  /seo-pitching     (or: "run an SEO/GEO pitch for <client>")
-#    The skill drives everything; see .claude/skills/seo-pitching/SKILL.md
-```
+1. A pitch here ends with `proposal-data.json`. A GEO snapshot ends with `geo.json`.
+2. In the web app, open **Studio → Import from Claude Code** and pick the file.
+3. Edit it, publish it, and copy the link for the client.
 
-Individual scripts (the skill calls these for you, but you can run them directly):
+## What it won't do
 
-```bash
-# Forecast (deterministic)
-node scripts/forecast.mjs --baseline 9 --addressable 17950 --json
+It doesn't guess numbers. Without a key it stops instead of making up answers, a figure nobody measured stays blank,
+and every number names its source. The forecast is a fixed formula, the same one the web edition uses.
 
-# DataForSEO (add --dry-run to preview without spending credits)
-node scripts/dataforseo.mjs ranked-keywords sydneylodges.com --location Australia --limit 200
-node scripts/dataforseo.mjs keyword-ideas "randwick accommodation" --location Australia --limit 300
+## For whoever maintains this
 
-# GEO snapshot (needs OPENAI_API_KEY + SERPAPI_KEY; --mock for a keyless dry run)
-node scripts/geo-snapshot.mjs --brand "Sydney Lodges" --domain sydneylodges.com \
-  --market Australia --country au --generate-prompts 30 --out output/geo.json
-
-# Technical crawler (run on Desktop)
-node scripts/crawler.mjs https://www.sydneylodges.com --max 80 --out output/tech.json
-```
-
-## Repo layout
-
-```
-.claude/skills/seo-pitching/   The skill (SKILL.md) + references/ (per-tab layouts, data sources, GEO, sheet build)
-scripts/                       forecast · dataforseo · geo-snapshot · crawler  (zero-dep Node)
-schema/                        pitch-input + proposal-data JSON schemas (the data contract)
-templates/input/               client-brief template
-templates/screaming-frog/      issue-taxonomy.json (SF issues + SEO/GEO impact mapping)
-examples/                      worked reference (Trek Indonesia)
-docs/                          architecture + roadmap
-CLAUDE.md                      agent rules & data-integrity guardrails (auto-loaded)
-```
-
-## How it works (data flow)
-
-```
-Asana task ──► brief ──► DataForSEO + web research + Semrush screenshots ──┐
-                                                                           ├─► fill cloned master Google Sheet (5 tabs)
-   scripts/forecast.mjs ──► Performance Forecast                           │
-   scripts/geo-snapshot.mjs ──► AI Visibility (Overview + GEO report)      │
-   scripts/crawler.mjs / Screaming Frog export ──► Technical ──────────────┘
-                                                                           └─► write Sheet link back to Asana
-```
-
-## Guardrails
-
-Never fabricate metrics (blanks over guesses); cite every number's source; forecasts come only from
-`scripts/forecast.mjs`; technical issues use the shared taxonomy; keep client data and keys out of git.
-See `CLAUDE.md`.
-
-## Status
-
-- **Phase 1 ✅** — scaffold + working scripts + skill + references.
-- **Phase 2 ◐** — master template built (`MASTER - SEO/GEO Pitch Template`, cleaned copy of Sydney Lodges);
-  deterministic forecast + GEO-embed wired into the tab layout (see `references/sheet-build.md`). Remaining:
-  GEO bar chart on the master, `sf-import.mjs`, Semrush-rebuild recipe.
-- **Phase 3 ◐** — run 1 done (JW Marriott Jakarta Dining, partial in cloud); continuing on Desktop to reformat
-  the template, run it end-to-end with real data, and optimize the skill.
-
-**Continuing on Claude Code Desktop? Start with `docs/HANDOFF.md`.** See also `docs/roadmap.md`.
+- `config/team.json`: the Sheet template, Asana project and web app address. Change these to use it with another team.
+- `npm test` runs the checks. No keys or network needed.
+- `docs/architecture.md` explains how the parts fit; `docs/roadmap.md` lists what is next.

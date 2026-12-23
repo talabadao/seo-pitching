@@ -1,0 +1,10 @@
+{
+  "source": "made-up figures for this example",
+  "keywords": [
+    { "category": "Branded", "subCategory": "", "keyword": "harbour lodge sydney", "volume": 260, "type": "Page", "url": "https://harbourlodge.example/" },
+    { "category": "Accommodation", "subCategory": "Location", "keyword": "accommodation near sydney harbour", "volume": 2400, "type": "Page", "url": null },
+    { "category": "Accommodation", "subCategory": "Family", "keyword": "family accommodation sydney", "volume": 1900, "type": "Page", "url": "https://harbourlodge.example/family" },
+    { "category": "Accommodation", "subCategory": "Budget", "keyword": "cheap lodge sydney", "volume": 720, "type": "Page", "url": null },
+    { "category": "Long stays", "subCategory": "Weekly", "keyword": "weekly accommodation sydney", "volume": 880, "type": "Page", "url": null }
+  ]
+}

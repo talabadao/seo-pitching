@@ -4,12 +4,10 @@ The output is a Google Sheet cloned from a **master template** and filled via th
 (no OAuth scripts needed — the member's Claude Code has Drive + Sheets connectors).
 
 ## Master template
-**The canonical master (clone this per client):**
-```
-MASTER_TEMPLATE_ID = "1eyPvoTidasCIzkO2QSATc3hhx59yRbCkG2-rDxSUUHE"
-# "MASTER - SEO/GEO Pitch Template (do not edit — clone per client)"
-# Owner: tin@artemisdigital.com. Built by cleaning a copy of the Sydney Lodges template.
-```
+**The master (copy it per client, never edit it):** `masterTemplateId` in `config/team.json`.
+If you can't open it, the member's Google account hasn't been given access: ask them to request it from the team.
+A team without the template can create a new spreadsheet with the five tabs and the cell map below.
+
 It has 5 tabs with sample data removed (headers, labels, the KPI framework, formulas and formatting kept).
 Sheet (tab) ids in the master — **but after you clone, read the clone's own ids fresh** with
 `get_spreadsheet` (`fields: sheets.properties`), don't assume these:
@@ -21,9 +19,6 @@ Sheet (tab) ids in the master — **but after you clone, read the clone's own id
 | Keywords | 2146979944 |
 | Performance Forecast | 554803651 |
 | Technical | 194415135 |
-
-Reference (filled example, read-only — do **not** clone): `SEO/GEO Proposal - Sydney Lodges`
-(`1N6THhd7Sbma2GWg5kqcNYzZ5IIS-jlHK4Y542QEGlCw`).
 
 ## Cell map (where to write each tab — master layout)
 Write into these ranges after cloning (A1 notation; quote tab names with spaces, e.g. `'General Information'!B3`).
@@ -55,7 +50,7 @@ Write into these ranges after cloning (A1 notation; quote tab names with spaces,
 `F` Theme · `G` What's wrong, in plain terms.
 
 ## Steps
-1. **Clone** the master (Drive connector `copy_file`): source = `MASTER_TEMPLATE_ID`,
+1. **Clone** the master (Drive connector `copy_file`): source = `masterTemplateId`,
    name = `[SEO/GEO Proposal] <Client>`. This preserves all formatting, colours, frozen rows and charts.
 2. **Read** the clone's tab/sheet ids (`get_spreadsheet`, fields `sheets.properties`).
 3. **Fill each tab** with the Sheets connector:
@@ -74,9 +69,9 @@ General Information → Keywords (gives addressable volume) → Performance Fore
 GEO + technical summaries) → Technical → back-fill Overview Challenges from Technical/GEO.
 
 ## After building
-- Write the Sheet URL into the Asana task's **Pitching File** custom field (`update_tasks`) and add a short
-  comment (`add_comment`) summarising what's in it + the 3 sharpest talking points.
-- Keep per-client JSON artifacts (`output/<client>.brief.json`, `.dfs.json`, `geo.json`, `tech.json`) locally
+- Offer to write the Sheet URL into the Asana task's **Pitching File** field (`update_tasks`) with a short comment
+  (`add_comment`). Do it only after the member says yes.
+- Keep per-client JSON artifacts (everything in `output/<client-slug>/`) locally
   (gitignored) so a run can resume or be audited.
 
 ## Formatting rules (match the real sheets)
@@ -87,8 +82,7 @@ GEO + technical summaries) → Technical → back-fill Overview Challenges from 
 
 ## Template design / formatting (the master is already styled — clones inherit it)
 The master template has been reformatted for readability, so **a fresh clone comes pre-styled — do not
-re-run the formatting pass**. (The first JW Marriott clone was styled after the fact only because it was
-cloned before the reformat.) Keep to this design language when you add any new block:
+re-run the formatting pass**. Keep to this design language when you add any new block:
 - **Section header band:** background `#2B3038` (rgb 0.169/0.188/0.235), **bold white** text. Used for tab
   titles, "Current SEO Performance", "Current Organic Performance", CHALLENGES, GOALS, the KPI header, the GEO
   block header, and every table's top banner (Keywords/Technical/Forecast).
@@ -105,7 +99,7 @@ This is a first pass done without a live visual — fine-tune spacing/colour on 
 
 ## Gotchas (learned from the first real run)
 - **Merged cells silently drop writes.** A write to a cell that is *not the top-left* of a merge is ignored
-  (no error, value vanishes). The Sydney Lodges source had vertical merges in the **Keywords**
+  (no error, value vanishes). The template once had vertical merges in the **Keywords**
   Category/Sub-Category columns; the master's Keywords data body (`B3:G40`) has since been **unmerged** so
   clones fill cleanly. Still be defensive: after cloning, if a column that should repeat labels (Category/Sub)
   comes back blank where you wrote a value, unmerge the body first —

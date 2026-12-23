@@ -22,7 +22,7 @@ good seeds so Semrush returns a rich, on-topic export that you later filter + cl
 - Keep it to roughly **15–40 seeds**, grouped. More than that and Semrush expansion gets noisy.
 
 ## Output format (hand this to the member)
-A simple grouped list they can copy, e.g. for JW Marriott Jakarta Dining:
+A simple grouped list they can copy, e.g. for a hotel restaurant group in Jakarta:
 ```
 Buffet & Brunch:   buffet jakarta · sunday brunch jakarta · hotel buffet · all you can eat jakarta
 Chinese / Dim Sum: dim sum jakarta · cantonese restaurant jakarta · chinese restaurant jakarta
