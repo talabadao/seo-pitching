@@ -17,14 +17,13 @@
 // issue name is known; unknown issues get a generated id and a best-guess impact (flagged review:true).
 
 import { readFileSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
+import { ROOT, isMain, writeJson } from "./lib/cli.mjs";
 
-const __dir = dirname(fileURLToPath(import.meta.url));
-const TAX_PATH = join(__dir, "..", "templates", "screaming-frog", "issue-taxonomy.json");
+const TAX_PATH = join(ROOT, "templates", "screaming-frog", "issue-taxonomy.json");
 
 // --- minimal RFC-4180 CSV parser (handles quotes, "" escapes, commas & newlines inside quotes) ---
-function parseCsv(text) {
+export function parseCsv(text) {
   const rows = [];
   let row = [], field = "", inQuotes = false;
   text = text.replace(/^\uFEFF/, ""); // strip BOM
@@ -69,9 +68,9 @@ function loadTaxonomy() {
 
 function main() {
   const args = process.argv.slice(2);
-  const csvPath = args.find((a) => !a.startsWith("--"));
   const outFlag = args.indexOf("--out");
   const outPath = outFlag >= 0 ? args[outFlag + 1] : null;
+  const csvPath = args.find((a, i) => !a.startsWith("--") && !(outFlag >= 0 && i === outFlag + 1));
   const updateTax = args.includes("--update-taxonomy");
   if (!csvPath) {
     console.error("Usage: node scripts/sf-import.mjs <issues_export.csv> [--out output/tech.json] [--update-taxonomy]");
@@ -83,6 +82,10 @@ function main() {
 
   // Locate columns by header (SF's export headers), case-insensitive; fall back to positional.
   const header = rows[0].map((h) => h.trim().toLowerCase());
+  if (!header.includes("issue name")) {
+    console.error(`ERROR: this isn't a Screaming Frog issues export (no "Issue Name" column; found: ${header.slice(0, 6).join(", ")}). Export it with Bulk Export → Issues → Issues Overview Report.`);
+    process.exit(1);
+  }
   const col = (names, fallback) => { for (const nm of names) { const i = header.indexOf(nm); if (i >= 0) return i; } return fallback; };
   const ci = {
     name: col(["issue name"], 0),
@@ -131,9 +134,9 @@ function main() {
     console.error(`Added ${added.length} new issue(s) to the taxonomy: ${added.map((a) => a.name).join("; ")}`);
   }
 
-  const json = JSON.stringify({ count: out.length, newToTaxonomy: added.length, issues: out }, null, 2);
-  if (outPath) { writeFileSync(outPath, json); console.error(`Wrote ${outPath}: ${out.length} issues (${added.length} new).`); }
-  else console.log(json);
+  const result = { source: "Screaming Frog issues export", count: out.length, newToTaxonomy: added.length, issues: out };
+  if (outPath) { writeJson(outPath, result); console.error(`Wrote ${outPath}: ${out.length} issues (${added.length} new).`); }
+  else console.log(JSON.stringify(result, null, 2));
 }
 
-main();
+if (isMain(import.meta.url)) main();
