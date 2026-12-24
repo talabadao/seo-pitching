@@ -9,6 +9,16 @@ with the Asana connector (`get_task` with `opt_fields` including `custom_fields.
 `Client's discovery` · `Pitching Preparing` · `Win lead` · `Lost lead` · `Waiting on client` · `Research`.
 Pitches in flight are usually in **Client's discovery** or **Pitching Preparing**.
 
+To list pitches to work on, get the tasks of those two sections that aren't completed (`get_tasks`), and show client,
+website, main market and due date. Mark the ones with several properties.
+
+## Several properties or countries in one task
+- **Several websites or properties** (a group with three hotels): one folder, brief, Sheet and web project each. For a branch
+  of a chain on one website, use its own page as the website (`https://chain.com/bangkok`), so only that page's section counts.
+- **Several "Location to target"**: those are the guests' or buyers' countries. Ask which one is the main market and put it
+  first in `targetMarkets`; the next three are compared on traffic. The rest stay in the General Information tab only.
+- **Markets without data**: DataForSEO doesn't cover every country. If the main one is missing, choose the next most important.
+
 ## Custom field → brief mapping
 
 | Asana custom field | Brief field | Used in tab |
@@ -17,7 +27,7 @@ Pitches in flight are usually in **Client's discovery** or **Pitching Preparing*
 | Client website | Website (normalise to the live https URL) | all |
 | Client Industry | Industry | General Information |
 | Primary Location(s) | Location | General Information, GEO market |
-| Location to target | Target Markets | General Information |
+| Location to target | Target Markets, main one first | General Information, keyword market |
 | Languages to target | Target Languages | General Information, GEO language |
 | Audiences to target | Target Customers | General Information |
 | Potential SEO Scope of Work | Scope (informs Keywords + Roadmap) | Keywords, hand-off |

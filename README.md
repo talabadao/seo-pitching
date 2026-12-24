@@ -27,32 +27,38 @@ You need [Node.js](https://nodejs.org) 18 or newer. There is nothing else to ins
 
 | Say | You get |
 | --- | --- |
-| "Run a pitch for Harbour Lodge, harbourlodge.com, Australia" or paste an Asana task | A 5-tab Google Sheet, a GEO snapshot and an editable proposal |
+| "Run a pitch", then choose one of the open Asana tasks | The same as below, with the brief from Asana |
+| "Run a pitch for Harbour Lodge, harbourlodge.com, Australia" | A 5-tab Google Sheet, a GEO snapshot and an editable proposal |
 | "GEO snapshot for Harbour Lodge in Sydney" | How often ChatGPT and Google AI name the brand, against its competitors |
-| "Forecast organic traffic from 40 visits a month and 5,900 searches" | A 12-month organic and AI traffic forecast |
+| "Forecast traffic from 310 visits a month and 5,180 searches we don't rank for" | A 12-month organic and AI traffic forecast |
 
-A pitch pauses once: Claude gives you seed keywords, you run them in Semrush and send back the export.
+Keyword data comes from the team's AI Brand Mention site, from DataForSEO, or from Semrush. Only Semrush needs work from
+you: Claude tells you exactly which CSV files to export.
 
 ## Which keys do I need?
 
 | Key | For |
 | --- | --- |
-| `OPENAI_API_KEY` | GEO snapshot (ChatGPT) |
-| `SERPAPI_KEY` | GEO snapshot (Google AI Overview) |
-| `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Competitors, rankings and search volumes |
+| `STUDIO_PASSWORD` | **Start with this one.** The team's site then does the GEO snapshot and the DataForSEO research on the team's accounts, and keeps the result as a project |
+| `OPENAI_API_KEY` | GEO snapshot without the site (ChatGPT) |
+| `SERPAPI_KEY` | GEO snapshot without the site (Google AI Overview) |
+| `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Competitors, rankings and search volumes without the site |
 
-Each person uses their own. For the Google Sheet, turn on the Google Drive and Google Sheets connectors in Claude.
+Ask the team for the password; the other keys are your own. For the Google Sheet, turn on the Google Drive and Google Sheets connectors in Claude.
 Asana is optional. The site crawler and most keys need an open network, so use Claude Code on your own computer; a
 cloud session may block them.
 
 ## The web edition
 
 [`ai-brand-mention`](https://github.com/artemisconsole/ai-brand-mention) does the GEO snapshot and proposal in the browser, with nothing to
-install. The two share one file format:
+install. A pitch here can be linked to a project there:
 
-1. A pitch here ends with `proposal-data.json`. A GEO snapshot ends with `geo.json`.
-2. In the web app, open **Studio → Import from Claude Code** and pick the file.
-3. Edit it, publish it, and copy the link for the client.
+- **GEO comes from the site.** Claude starts the run in the linked project and writes the result in the Sheet.
+- **SEO goes to the site.** When the Sheet is done, Claude sends its data to the same project as an editable proposal.
+- Edit it in the Studio, publish it, and copy the link for the client.
+
+Nothing is sent by itself: each direction happens when you ask. Without the password, open **Studio → Import from Claude
+Code** and pick `proposal-data.json` or `geo.json`.
 
 ## What it won't do
 
@@ -61,6 +67,7 @@ and every number names its source. The forecast is a fixed formula, the same one
 
 ## For whoever maintains this
 
-- `config/team.json`: the Sheet template, Asana project and web app address. Change these to use it with another team.
+- `config/team.json`: the Sheet template, the shared Drive folder for new Sheets (`pitchFolderId`), Asana project and web
+  app address. Change these to use it with another team.
 - `npm test` runs the checks. No keys or network needed.
 - `docs/architecture.md` explains how the parts fit; `docs/roadmap.md` lists what is next.

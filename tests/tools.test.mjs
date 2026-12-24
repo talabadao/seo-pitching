@@ -20,8 +20,12 @@ test("scripts run from a folder with spaces in its name", () => {
 });
 
 test("the forecast refuses inputs it can't read or doesn't have", () => {
-  assert.match(run("forecast.mjs", ["--baseline", "1,200", "--addressable", "9000"]).err, /Write 1200/);
-  assert.equal(run("forecast.mjs", ["--addressable", "9000"]).code, 1);
+  assert.match(run("forecast.mjs", ["--baseline", "1,200", "--open", "9000"]).err, /Write 1200/);
+  assert.match(run("forecast.mjs", ["--open", "9000"]).err, /organic visits now/);
+  assert.match(run("forecast.mjs", ["--baseline", "10", "--addressable", "9000"]).err, /old model/);
+  const file = join(temp(), "keywords.json");
+  writeFileSync(file, JSON.stringify({ source: "x", keywords: [{ category: "A", keyword: "a", volume: 100 }] }));
+  assert.match(run("forecast.mjs", ["--baseline", "10", "--keywords", file]).err, /doesn't say where the client ranks/);
 });
 
 test("the setup check creates a private key file and never prints a key", () => {

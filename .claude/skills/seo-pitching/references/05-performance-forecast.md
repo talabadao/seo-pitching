@@ -1,70 +1,38 @@
 # Reference: Tab 4 — Performance Forecast (Organic + AI)
 
-Produces a defensible 12-month forecast of **Organic (SEO)** and **AI-Search (GEO)** traffic. Numbers come
-**only** from `scripts/forecast.mjs` — never hand-written or model-invented.
+Twelve months at two levels. The numbers come **only** from `scripts/forecast.mjs`, which gives the same ones as the web proposal.
 
-## The command
-```bash
-node scripts/forecast.mjs \
-  --baseline <current_organic_visits_per_month> \
-  --addressable <sum_of_target_keyword_volumes> \
-  [--coverage 66] [--ctr 5.0] [--ai-share 33.3] [--cvr 2.5] [--baseline-ai 0] --json
+## The model
 ```
-- `--baseline` = current non-branded organic visits/month (from Overview block B).
-- `--addressable` = sum of the Keywords tab cluster volumes (keep consistent with Tab 3).
-- Defaults (conservative, from the proven model): 66% Top-10 coverage by M12, 5.0% blended CTR,
-  AI-Search = 33.3% of organic at M12, 2.5% enquiry CVR.
+visits(month) = (visits now + searches not won yet × reach × click rate × ramp) × seasonality
+```
+- **Visits now**: the client's organic visits in an average month (`traffic.json`, `totalMonthly`).
+- **Searches not won yet**: volume of the relevant keywords, without the brand name, where the client isn't in Google's top 10 (`keywords.json`, `position`).
+- **Conservative**: 50% of them reach page one at a 3.2% click rate (positions 6–10). **Optimistic**: 66% at 5.0%.
+- **Seasonality**: how searches for these keywords moved over the last 12 months. DataForSEO gives this; Semrush exports don't, and then the months are flat.
+- **AI search** adds a third of the *new* organic visits, never of the traffic the client already has.
 
-Output = `{ baselineMonthly, assumptions{ ctrTiers }, months[12]{organic,aiSearch}, commercialImpact }`.
-Run `node scripts/forecast.mjs --self-test` to confirm the engine (M12 organic 592 for the reference case).
+```bash
+node scripts/forecast.mjs --traffic output/<client-slug>/traffic.json --keywords output/<client-slug>/keywords.json --out output/<client-slug>/forecast.json
+```
+Other assumptions: `--coverage`, `--ctr`, `--high-coverage`, `--high-ctr`, `--ai-share`, `--cvr`. Tell them what you changed and why, and write it on the tab.
 
-## Master tab layout: map the script onto these columns
-The master's **Performance Forecast** tab has two mini-tables:
+## Cells
+**Organic Traffic** (`C` Month, `D` Historical, `E` Conservative, `F` Optimistic, `G` formula):
+- `C4:C15`: `months[].month`, the forecast's own order. It starts the month after the data.
+- `D4:D15` Historical: the client's visits in **the same calendar month** last year, from `traffic.json` → `history` or `dataforseo.mjs traffic-history`. With Semrush, the monthly figures of the Domain Overview trend. Leave a month blank if you don't have it.
+- `E4:E15`: `months[].organic`. `F4:F15`: `months[].optimisticOrganic`.
+- `G` is the `=E−D` formula: don't overwrite it. If the client has been losing traffic, early months are below last year's. That is the honest picture: point it out instead of hiding it.
 
-**Organic Traffic** (`C`=Month, `D`=Historical, `E`=Conservative, `F`=Optimistic, `G`=`=E−D` formula):
-- `C4:C15` **Month** — set the trailing 12 months (the run month back 11), e.g. Dec…Nov.
-- `D4:D15` **Historical** — last-12-months actual organic/month (DataForSEO `domain-overview` historical,
-  or a Semrush "Traffic" screenshot — credit it). This is the real baseline line.
-- `E4:E15` **Conservative** — the **deterministic** forecast ramp (default flags). Run:
-  `node scripts/forecast.mjs --baseline <current_organic> --addressable <sum_volumes> --json` → use
-  `months[].organic` as the 12-month conservative ramp.
-- `F4:F15` **Optimistic** — a second run with a higher scenario, e.g. `--coverage 80 --ctr 6.5` → its
-  `months[].organic`. (Optimistic ≥ Conservative every month.)
-- `G` is the pre-set `=E−D` delta formula — **don't overwrite it**.
+**AI Visibility (%)** (`J` Month, `K` Forecast): `J4:J15` the same months. `K4:K15` is a **target you propose**, not a calculation: from today's visibility (`geo.json` → `headline.visibilityPct`) up by 15 to 20 points in steps, never above 90. Label it "Target".
 
-**AI Visibility (%)** (`J`=Month, `K`=Forecast):
-- `J4:J15` same 12 months. `K4:K15` = a visibility-% ramp from **current GEO visibility**
-  (`output/<client-slug>/geo.json` → `headline.visibilityPct`) up to a 12-month target (e.g. +15–20 pts, stepped like the
-  template's 45→65). This column tracks **AI visibility %**, not AI traffic.
+Under the table, write the model in one line with this client's figures, plus the source and date of the data.
 
-> The script also returns an AI-**traffic** ramp (`months[].aiSearch`) and `commercialImpact` — keep those in
-> `output/<client-slug>/forecast.json` for talking points / the ai-brand-mention PDF; the Sheet tab itself uses the
-> visibility-% column above. If the team later wants AI-traffic columns on the Sheet, add them from `aiSearch`.
-
-Put the **assumptions + CTR tier table** (from `assumptions.ctrTiers`) in a note or a small block beside the
-tab so the forecast is transparent, and state the data source for Historical.
-
-## Two methodologies — know the difference
-There are **two** forecast models in the Artemis world; don't mix their numbers silently:
-
-**A. Deterministic model (this script — used by the ai-brand-mention PDF proposal).** Default.
-`M12 organic = addressable × coverage% × blendedCTR`, shaped by a fixed S-curve, plus an AI-Search layer.
-Auditable and reproducible. *Example: baseline 9, addressable 17,950 → M12 organic 592, AI 197.*
-
-**B. Legacy Google-Sheet seasonality model (older sheets).**
-`Target = total volume × single CTR`, then the 12-month shape is driven by a **competitor's seasonality
-curve** (its Semrush monthly traffic) × declining growth multipliers (e.g. 400% → 115%). *Example: the same
-case reached ~1,266 at M12 this way.* This reflects seasonality but is less transparent and easy to over-fit.
-
-### Recommended: hybrid
-Use **A** for the defensible target and the AI-Search layer, then **overlay seasonality** for the monthly
-*shape only* (normalise a competitor's 12-month Semrush traffic to a seasonal index and apply it to the
-script's ramp, keeping the M12 total from A). This keeps the total defensible while showing realistic
-month-to-month movement. **This is a Phase-2 template decision — confirm the chosen approach with the
-member and record it on the tab's methodology note.**
+## Talking points
+`growth.conservative.yearExtra` and `growth.optimistic.yearExtra` are the extra visits in year one, organic and AI search together. `commercialImpact.month12Enquiries` counts enquiries from the extra visits only.
 
 ## Rules
-- Never edit the monthly numbers by hand. If the member wants different assumptions, change the CLI flags
-  and re-run — the whole ramp recomputes deterministically.
-- State the assumptions and the data source on the tab (DataForSEO/Semrush baseline + volumes).
-- Keep it conservative: exclude paid, PR spikes and peak seasonality from the headline (see the model's note).
+- Never edit a month by hand: `proposal-data.mjs` calculates it again and refuses the file.
+- No forecast without the client's positions. Keywords it already wins would count as growth.
+- A small result usually means a short keyword list. Widen the list; don't raise the assumptions.
+- Older sheets were made with another model (one click rate for all volume, a competitor's traffic curve). Their figures can't be compared with these.

@@ -488,12 +488,19 @@
                 "integer",
                 "null"
               ]
+            },
+            "openDemand": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "The part of the demand where the client isn't in Google's top 10"
             }
           }
         },
         "marketBenchmark": {
           "type": "array",
-          "minItems": 4,
+          "minItems": 1,
           "items": {
             "type": "object",
             "required": [
@@ -526,6 +533,10 @@
               "nonBrandedTraffic": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "unsplit": {
+                "type": "boolean",
+                "description": "Only the total is known; it sits in nonBrandedTraffic"
               }
             }
           }
@@ -584,6 +595,42 @@
                     }
                   }
                 }
+              }
+            }
+          }
+        },
+        "markets": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "country",
+              "brandedTraffic",
+              "nonBrandedTraffic"
+            ],
+            "properties": {
+              "country": {
+                "type": "string"
+              },
+              "main": {
+                "type": "boolean"
+              },
+              "brandedTraffic": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "nonBrandedTraffic": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "keywordsRanked": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "keywordsInTop10": {
+                "type": "integer",
+                "minimum": 0
               }
             }
           }
@@ -670,6 +717,24 @@
               "aiSearch": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "month": {
+                "type": "string",
+                "description": "Calendar month, e.g. Jan"
+              },
+              "baseline": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Visits without the work"
+              },
+              "optimistic": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Organic + AI search in the optimistic case"
+              },
+              "optimisticOrganic": {
+                "type": "integer",
+                "minimum": 0
               }
             }
           }
@@ -690,6 +755,83 @@
             },
             "notes": {
               "type": "string"
+            }
+          }
+        },
+        "growth": {
+          "type": "object",
+          "description": "Two levels on top of current traffic. organic and aiSearch in months are the conservative one.",
+          "required": [
+            "conservative",
+            "optimistic",
+            "yearBaseline",
+            "seasonal"
+          ],
+          "properties": {
+            "conservative": {
+              "type": "object",
+              "required": [
+                "coveragePct",
+                "ctrPct",
+                "newVisits",
+                "yearTotal",
+                "yearExtra"
+              ],
+              "properties": {
+                "coveragePct": {
+                  "type": "number"
+                },
+                "ctrPct": {
+                  "type": "number"
+                },
+                "newVisits": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "yearTotal": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "yearExtra": {
+                  "type": "integer"
+                }
+              }
+            },
+            "optimistic": {
+              "type": "object",
+              "required": [
+                "coveragePct",
+                "ctrPct",
+                "newVisits",
+                "yearTotal",
+                "yearExtra"
+              ],
+              "properties": {
+                "coveragePct": {
+                  "type": "number"
+                },
+                "ctrPct": {
+                  "type": "number"
+                },
+                "newVisits": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "yearTotal": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "yearExtra": {
+                  "type": "integer"
+                }
+              }
+            },
+            "yearBaseline": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "seasonal": {
+              "type": "boolean"
             }
           }
         }

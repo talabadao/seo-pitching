@@ -66,3 +66,26 @@ export function fail(message) {
 export function teamConfig() {
   return JSON.parse(readFileSync(join(ROOT, "config", "team.json"), "utf8"));
 }
+
+/** The team's AI Brand Mention site. */
+export const studioUrl = () => (process.env.STUDIO_URL || teamConfig().studioUrl).replace(/\/$/, "");
+
+/** Calls the site, signed in with the team password. A body makes it a POST. Throws an Error worded for the person. */
+export async function studioFetch(path, body) {
+  const password = process.env.STUDIO_PASSWORD;
+  let res;
+  try {
+    res = await fetch(studioUrl() + path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: { "Content-Type": "application/json", ...(password ? { Authorization: `Bearer ${password}` } : {}) },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch {
+    throw new Error(`${studioUrl()} can't be reached from here.`);
+  }
+  const data = await res.json().catch(() => null);
+  if (res.status === 401) throw new Error(password ? "The site didn't accept STUDIO_PASSWORD. Ask the team for the current password." : "The site needs the team password. Add STUDIO_PASSWORD to your key file.");
+  if (!res.ok || !data) throw new Error(data?.error ?? `The site answered with error ${res.status}.`);
+  return data;
+}

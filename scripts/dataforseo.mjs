@@ -13,7 +13,8 @@
 //   ranked-keywords   <domain> [--limit 100]    Keywords a domain ranks for, with position + volume
 //   competitors       <domain> [--limit 10]     Competing domains in organic search
 //   search-volume     <kw1,kw2,...>             Monthly search volume for an exact keyword list
-//   keyword-ideas     <seed> [--limit 200]      Expand a seed into related keyword ideas + volumes
+//   keyword-ideas     <seed1,seed2,...>         Related keywords + volumes for up to 200 seeds [--limit 200]
+//   traffic-history   <domain>                  Organic visits in each of the last 12 months
 //   serp              <keyword> [--depth 10]     Live organic SERP (top N) for the keyword-rank matrix
 //
 // Common flags:
@@ -31,7 +32,7 @@
 //   node scripts/dataforseo.mjs keyword-ideas "sydney accommodation" --location Australia --limit 300
 //   node scripts/dataforseo.mjs serp "cheap accommodation sydney" --location Australia --depth 10
 
-import { loadEnv, parseArgs, writeJson } from "./lib/cli.mjs";
+import { isMain, loadEnv, parseArgs, writeJson } from "./lib/cli.mjs";
 
 loadEnv();
 
@@ -74,6 +75,14 @@ async function post(path, taskBody, flags) {
   return json;
 }
 
+/** The latest searches of each calendar month, January first. Undefined unless all twelve are there. */
+export function monthsOf(searches) {
+  const latest = [...(searches ?? [])].sort((a, b) => b.year * 12 + b.month - (a.year * 12 + a.month)).slice(0, 12);
+  const out = [];
+  for (const s of latest) if (Number.isFinite(s.search_volume)) out[s.month - 1] ??= s.search_volume;
+  return Object.keys(out).length === 12 ? out : undefined;
+}
+
 // Pull the first task's result array out of the standard envelope.
 function firstResult(json) {
   const task = json?.tasks?.[0];
@@ -107,16 +116,34 @@ async function domainOverview(domain, flags) {
 async function rankedKeywords(domain, flags) {
   const limit = Number(flags.limit || 100);
   const json = await post("/dataforseo_labs/google/ranked_keywords/live",
-    { target: domain, limit, order_by: ["ranked_serp_element.serp_item.rank_group,asc"], ...locationLanguage(flags) }, flags);
-  const items = firstResult(json)[0]?.items || [];
+    { target: domain, limit, item_types: ["organic"], order_by: ["ranked_serp_element.serp_item.etv,desc"], ...locationLanguage(flags) }, flags);
+  const result = firstResult(json)[0];
+  const items = result?.items || [];
+  const all = result?.metrics?.organic;
   const rows = items.map((it) => ({
     keyword: it.keyword_data?.keyword,
     volume: it.keyword_data?.keyword_info?.search_volume ?? null,
     position: it.ranked_serp_element?.serp_item?.rank_group ?? null,
+    visits: it.ranked_serp_element?.serp_item?.etv ?? null,
     url: it.ranked_serp_element?.serp_item?.url ?? null,
     intent: it.keyword_data?.search_intent_info?.main_intent ?? null,
+    monthly: monthsOf(it.keyword_data?.keyword_info?.monthly_searches),
   }));
-  out({ domain, count: rows.length, keywords: rows }, flags, json);
+  // The whole site, not just the rows above.
+  const totals = all ? { traffic: all.etv ?? 0, ranked: all.count ?? 0, top10: (all.pos_1 ?? 0) + (all.pos_2_3 ?? 0) + (all.pos_4_10 ?? 0) } : undefined;
+  out({ domain, count: rows.length, totals, keywords: rows }, flags, json);
+}
+
+async function trafficHistory(domain, flags) {
+  const now = new Date();
+  const day = (year, month, d) => new Date(Date.UTC(year, month, d)).toISOString().slice(0, 10);
+  const json = await post("/dataforseo_labs/google/historical_rank_overview/live",
+    { target: domain, date_from: day(now.getUTCFullYear() - 1, now.getUTCMonth(), 1), date_to: day(now.getUTCFullYear(), now.getUTCMonth(), 0), ...locationLanguage(flags) }, flags);
+  const items = firstResult(json)[0]?.items || [];
+  const history = items
+    .map((it) => ({ month: `${it.year}-${String(it.month).padStart(2, "0")}`, visits: Math.round(it.metrics?.organic?.etv ?? 0) }))
+    .sort((a, b) => a.month.localeCompare(b.month));
+  out({ domain, history }, flags, json);
 }
 
 async function competitors(domain, flags) {
@@ -143,13 +170,15 @@ async function searchVolume(csv, flags) {
 async function keywordIdeas(seed, flags) {
   const limit = Number(flags.limit || 200);
   const json = await post("/dataforseo_labs/google/keyword_ideas/live",
-    { keywords: [seed], limit, order_by: ["keyword_info.search_volume,desc"], ...locationLanguage(flags) }, flags);
+    // Closest to the seeds first: sorting by volume would put "hotels" above everything that fits.
+    { keywords: seed.split(",").map((s) => s.trim()).filter(Boolean), limit, filters: [["keyword_info.search_volume", ">=", 10]], ...locationLanguage(flags) }, flags);
   const items = firstResult(json)[0]?.items || [];
   const rows = items.map((it) => ({
     keyword: it.keyword,
     volume: it.keyword_info?.search_volume ?? null,
     intent: it.search_intent_info?.main_intent ?? null,
     competition: it.keyword_info?.competition_level ?? null,
+    monthly: monthsOf(it.keyword_info?.monthly_searches),
   }));
   out({ seed, count: rows.length, keywords: rows }, flags, json);
 }
@@ -168,6 +197,7 @@ async function serp(keyword, flags) {
 const COMMANDS = {
   "domain-overview": (p, f) => domainOverview(p[0], f),
   "ranked-keywords": (p, f) => rankedKeywords(p[0], f),
+  "traffic-history": (p, f) => trafficHistory(p[0], f),
   "competitors": (p, f) => competitors(p[0], f),
   "search-volume": (p, f) => searchVolume(p[0], f),
   "keyword-ideas": (p, f) => keywordIdeas(p[0], f),
@@ -191,4 +221,4 @@ async function main() {
   }
 }
 
-main();
+if (isMain(import.meta.url)) main();

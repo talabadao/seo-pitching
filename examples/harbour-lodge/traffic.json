@@ -1,1 +1,10 @@
-{ "source": "made-up figures for this example", "nonBrandMonthly": 40, "totalMonthly": 310, "keywordsRanked": 95, "keywordsTop10": null }
+{
+  "source": "made-up figures for this example",
+  "asOf": "2026-12",
+  "totalMonthly": 310,
+  "nonBrandMonthly": 40,
+  "keywordsRanked": 95,
+  "keywordsTop10": null,
+  "competitors": [{ "name": "Rocks Inn", "domain": "rocksinn.example", "totalMonthly": 2100, "nonBrandMonthly": 1500 }],
+  "markets": []
+}

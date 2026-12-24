@@ -16,4 +16,5 @@
 ## Data
 - [ ] Grow `issue-taxonomy.json` from real Screaming Frog exports (`sf-import.mjs --update-taxonomy`). Don't scrape
       screamingfrog.co.uk: it is protected against bots, and the export already has everything.
-- [ ] Build `rankings.json` straight from DataForSEO SERPs.
+- [ ] Seasonality from Semrush's Trend column (only DataForSEO gives monthly searches now).
+- [ ] Bring the site's audit back as `tech.json`, matched to the taxonomy.

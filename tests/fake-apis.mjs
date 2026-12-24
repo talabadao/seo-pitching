@@ -16,5 +16,16 @@ globalThis.fetch = async (url, init = {}) => {
     return reply({ choices: [{ message: { content: JSON.stringify({ brands }) } }] });
   }
   if (u.hostname === "serpapi.com") return reply(/question 1/.test(u.searchParams.get("q")) ? { ai_overview: { text_blocks: [{ snippet: "Consider first, then HL." }], references: [{ link: "https://harbourlodge.com/x" }] } } : {});
+  if (u.hostname === "site.example") {
+    if (init.headers?.Authorization !== "Bearer team secret") return reply({ error: "Sign in with the team password first." }, 401);
+    if (u.pathname === "/api/pitch/auto" && process.env.FAKE_SITE === "unready") return reply({ error: "The server still needs DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD." }, 409);
+    if (u.pathname === "/api/pitch/auto") return reply({ projectId: "p_1", job: { steps: [] } });
+    if (u.pathname === "/api/pitch/auto/p_1") {
+      const done = (globalThis.looks = (globalThis.looks ?? 0) + 1) > 2;
+      return reply({ job: { status: done ? "done" : "running", steps: [{ id: "answers", state: done ? "done" : "working", note: done ? "10 answers" : "4 of 10" }] } });
+    }
+    if (u.pathname === "/api/pitch/projects/p_1/export") return reply({ job: null, files: { geo: { meta: { reportDateIso: "2026-12-24" }, headline: { visibilityPct: 50, rank: 2, brandsNamed: 3, totalAnswers: 10 } }, keywords: { source: "DataForSEO", keywords: [] }, traffic: null, rankings: null } });
+    if (u.pathname === "/api/reports/import") return reply({ id: `for-${body.projectId}` });
+  }
   throw new Error(`unexpected call to ${url}`);
 };

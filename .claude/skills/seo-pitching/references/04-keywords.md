@@ -1,6 +1,6 @@
 # Reference: Tab 3 — Keywords (potential keywords by topic)
 
-Mirrors the master template's **Keywords** tab. Save the same rows as `output/<client-slug>/keywords.json`.
+Mirrors the master template's **Keywords** tab. The rows are in `output/<client-slug>/keywords.json`.
 
 ## Columns (master layout — write from row 3, headers in row 2, col B onward)
 `Category | Sub-Category | Keyword (EN) | Search volume | Type | Matched URL on Website`
@@ -15,32 +15,20 @@ Mirrors the master template's **Keywords** tab. Save the same rows as `output/<c
 - **Matched URL on Website** — the existing client URL that targets it (blank = content gap → new page needed).
   Find matches from the `ranked-keywords`/site crawl; a blank here is a strong pitch point ("no page for this").
 
-## How to build the list
-> **PRIMARY INPUT = the member's Semrush keyword export.** Do **not** generate a keyword list from scratch.
-> The team runs Semrush (Keyword Magic / Organic Research / competitor Organic Positions) and gives you the
-> export (CSV/XLSX or pasted). Your job is to **filter + cluster**, not invent. **If no keyword file has been
-> provided yet, pause and ask for it** before building this tab (an un-sourced list isn't acceptable).
+## How to choose
+`scripts/keywords.mjs pool` puts the exports in one list, `pool.json`, with an id per keyword. You write `topics.json`, and `keywords.mjs sort` copies the figures. Never write a keyword or volume from memory.
 
-1. **Ingest the Semrush keyword export** (keyword + volume, and where present intent/KD/URL). Keep Semrush's
-   volumes verbatim and credit the source (`Source: Semrush, <date>`). See `data-sources.md` for ingesting
-   screenshots vs CSV (CSV is far more reliable than OCR — ask for the CSV/XLSX when possible).
-2. **Filter to commercial/buyer intent** relevant to the client's core categories. Drop pure-informational,
-   off-category and irrelevant terms. Prefer transactional, package, commercial and local-intent keywords.
-3. **Cluster into Category → Sub-Category** by product/service line and buyer segment/intent (e.g.
-   `Buffet & Brunch → Buffet`, `Chinese Dining → Dim Sum`, `Meetings & Events → Business Hotel`). Order
-   categories by revenue priority; keywords within a sub-group by volume desc.
-4. Keep a small **Branded** group at the top (brand terms), but the pitch is about **non-branded** headroom —
-   that's the growth story and the forecast input.
+1. **Keep** what a buyer of this client's services types: transactional, package, commercial and local searches.
+2. **Leave out** any brand name (a competitor, a booking site; the client's own go in Branded by themselves), things the client doesn't sell, places it doesn't serve, and terms too vague to show buying interest, such as "hotel". When unsure, leave it out: a smaller list the client recognises beats a large one they question.
+3. **Group** into Category → Sub-Category by service and buyer (`Accommodation → Family`, `Meetings & Events → Wedding Hotel`), most valuable category first. 3 to 5 categories.
+4. **`matrix`**: 10 to 14 keywords for the rankings table. Relevant, close to a purchase, varied, and with a high volume.
+5. **`brands`**: the client and every competitor, with the name as people write it and its misspellings. This is what splits branded from non-branded traffic.
+6. **Matched URL**: after sorting, fill `url` where a page of the client already targets the keyword (`ranked-keywords` gives the ranking page). Blank is a strong pitch point: no page for this.
 
-**DataForSEO is supplementary**, not the source of the list: use it only to fill missing volumes
-(`search-volume "kw1,kw2,…"`), expand a thin seed (`keyword-ideas "<seed>"`), pull competitor-ranked keywords
-(`ranked-keywords <competitor-domain>`), or find the **Matched URL** for each keyword. Add localized variants
-(Bahasa/JP/ZH, etc.) when the market needs them — ideally from a Semrush export in that language.
+Show them the categories with their totals before you fill the tab. It is the choice that shapes the proposal.
 
-## Priority & intent (for the forecast + talking points)
-Treat the top categories as priority clusters (core revenue first). Note dominant intent per cluster
-(`Transactional | Commercial | Package | Local`). The **sum of the non-branded keyword volumes is the
-`--addressable` input** to the forecast (step 5) — keep it consistent with what's on this tab.
+## What the forecast takes from here
+The volume of non-branded keywords where the client isn't in the top 10. If you add or remove keywords, run `sort` and `forecast.mjs` again.
 
 ## Rules
 - Real volumes only (tool or export). Never invent volumes; use the `1-10` band when that's all that's known.

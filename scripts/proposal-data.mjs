@@ -7,11 +7,13 @@
 // Reads whichever of these exist in the folder; only brief.json is required:
 //   brief.json      the client brief (schema/pitch-input.schema.json)
 //   geo.json        from geo-snapshot.mjs
-//   traffic.json    { "source", "nonBrandMonthly", "totalMonthly", "keywordsRanked", "keywordsTop10" }
-//   keywords.json   { "source", "keywords": [{ "category", "keyword", "volume" }] }
+//   traffic.json    from keywords.mjs or web.mjs: { "source", "asOf", "totalMonthly", "nonBrandMonthly", "keywordsRanked",
+//                   "keywordsTop10", "competitors": [], "markets": [] }
+//   keywords.json   from the same: { "source", "positionsChecked", "keywords": [{ "category", "keyword", "volume", "position" }] }
 //   rankings.json   { "source", "sites": [{ "name", "domain" }], "rows": [{ "keyword", "volume", "intent", "ranks": { "<domain>": 3 } }] }
 //   forecast.json   from forecast.mjs --out
 //   tech.json       from crawler.mjs or sf-import.mjs
+//   web.json        from web.mjs: the project on the site that a pushed draft belongs to
 //   summary.json    { "summary", "keyTakeaway", "opportunities": [{ "title", "description" }] }
 //
 // A figure nobody measured stays null and a file without a "source" is refused, so every number in the proposal can
@@ -19,8 +21,8 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { buildForecast } from "./forecast.mjs";
-import { fail, isMain, parseArgs, teamConfig, writeJson } from "./lib/cli.mjs";
+import { buildForecast, buildGrowthForecast, openVolume, seasonOf } from "./forecast.mjs";
+import { fail, isMain, loadEnv, parseArgs, studioFetch, studioUrl, writeJson } from "./lib/cli.mjs";
 
 class DataError extends Error {}
 const n = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -67,7 +69,18 @@ function topicClusters(keywords) {
   }));
 }
 
+const EDITED = "forecast.json doesn't match its own assumptions, so someone changed a number by hand. Run forecast.mjs again with the inputs you want.";
+
 function checkForecast(forecast) {
+  if (forecast.growth) {
+    if (!forecast.inputs) throw new DataError("forecast.json doesn't say what it was calculated from. Make it with forecast.mjs --out.");
+    const { inputs, ...file } = forecast;
+    const { conservative: low, optimistic: high } = forecast.growth;
+    const reach = (r) => ({ coveragePct: r.coveragePct, ctrPct: r.ctrPct });
+    const again = buildGrowthForecast({ ...inputs, conservative: reach(low), optimistic: reach(high), enquiryConversionRatePct: forecast.commercialImpact?.enquiryConversionRatePct });
+    if (JSON.stringify(again) !== JSON.stringify(file)) throw new DataError(EDITED);
+    return;
+  }
   const a = forecast.assumptions ?? {};
   const months = forecast.months ?? [];
   const m12 = months[11] ?? {};
@@ -81,7 +94,24 @@ function checkForecast(forecast) {
     enquiryConversionRatePct: forecast.commercialImpact?.enquiryConversionRatePct,
   });
   const same = months.length === 12 && again.months.every((m, i) => m.organic === months[i].organic && m.aiSearch === months[i].aiSearch) && again.commercialImpact.month12Enquiries === forecast.commercialImpact?.month12Enquiries;
-  if (!same) throw new DataError("forecast.json doesn't match its own assumptions, so someone changed a number by hand. Run forecast.mjs again with the inputs you want.");
+  if (!same) throw new DataError(EDITED);
+}
+
+/** The client next to its competitors, and its traffic per country. */
+function benchmark(brief, traffic) {
+  const row = (name, domain, isClient, total, other) => ({ name, domain, isClient, brandedTraffic: other === null ? 0 : total - other, nonBrandedTraffic: other ?? total, ...(other === null ? { unsplit: true } : {}) });
+  const markets = (traffic.markets ?? []).filter((m) => m.country && n(m.totalMonthly) !== null && n(m.nonBrandMonthly) !== null);
+  const rivals = (traffic.competitors ?? []).filter((c) => n(c.totalMonthly) !== null).slice(0, 5);
+  const split = rivals.filter((c) => n(c.nonBrandMonthly) !== null);
+  const mean = (pick) => Math.round(split.reduce((sum, c) => sum + pick(c), 0) / split.length);
+  return {
+    marketBenchmark: [
+      row(brief.client, brief.domain ?? null, true, traffic.totalMonthly, traffic.nonBrandMonthly),
+      ...rivals.map((c) => row(c.name, c.domain ?? null, false, c.totalMonthly, n(c.nonBrandMonthly))),
+      ...(split.length > 1 ? [{ ...row("Competitor average", null, false, mean((c) => c.totalMonthly), mean((c) => c.nonBrandMonthly)), isBenchmarkAvg: true }] : []),
+    ],
+    ...(markets.length > 1 ? { markets: markets.slice(0, 4).map((m) => ({ country: m.country, main: m.main === true, brandedTraffic: m.totalMonthly - m.nonBrandMonthly, nonBrandedTraffic: m.nonBrandMonthly, keywordsRanked: n(m.keywordsRanked) ?? 0, keywordsInTop10: n(m.keywordsTop10) ?? 0 })) } : {}),
+  };
 }
 
 const WEIGHT = { High: 9, Medium: 4, Low: 1.5 };
@@ -141,13 +171,27 @@ export function assemble(files, today = new Date().toISOString()) {
         totalKeywordsRanked: n(traffic?.keywordsRanked),
         keywordsInTop10: n(traffic?.keywordsTop10),
         totalAddressableDemand: clusters.length ? clusters.reduce((sum, c) => sum + c.monthlyVolume, 0) : null,
+        ...(keywords?.positionsChecked ? { openDemand: openVolume(list) } : {}),
       },
       topicClusters: clusters,
+      ...(n(traffic?.totalMonthly) !== null && n(traffic?.nonBrandMonthly) !== null ? benchmark(brief, traffic) : {}),
     };
     sources.trafficAndTopics = from.join("; ");
   }
 
-  if (forecast) {
+  if (forecast?.growth) {
+    checkForecast(forecast);
+    const { inputs, ...shown } = forecast;
+    data.forecast = shown;
+    const g = forecast.growth;
+    const reach = (r) => `${r.coveragePct}% at a ${r.ctrPct}% click rate`;
+    sources.forecast = `Forecast model: current traffic plus ${inputs.openVolume.toLocaleString("en-US")} searches a month not won yet, conservative ${reach(g.conservative)}, optimistic ${reach(g.optimistic)}`;
+    const open = keywords?.positionsChecked ? openVolume(list) : null;
+    if (open !== null && open !== inputs.openVolume) notes.push(`The forecast uses ${inputs.openVolume.toLocaleString("en-US")} open searches a month, but the keyword list now has ${open.toLocaleString("en-US")}. Run forecast.mjs again.`);
+    const now = n(traffic?.totalMonthly) ?? n(traffic?.nonBrandMonthly);
+    if (now !== null && now !== inputs.baselineOrganic) notes.push(`The forecast starts from ${inputs.baselineOrganic.toLocaleString("en-US")} visits a month, but traffic.json now says ${now.toLocaleString("en-US")}. Run forecast.mjs again.`);
+    if (JSON.stringify(seasonOf(list)) !== JSON.stringify(inputs.seasonality ?? null)) notes.push("The forecast's seasonality comes from another keyword list. Run forecast.mjs again.");
+  } else if (forecast) {
     checkForecast(forecast);
     data.forecast = forecast;
     const a = forecast.assumptions;
@@ -175,20 +219,19 @@ export function assemble(files, today = new Date().toISOString()) {
   return { data, notes };
 }
 
-async function push(data, base) {
-  const res = await fetch(`${base}/api/reports/import`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: data }) }).catch(() => null);
-  if (!res) fail(`${base} can't be reached from here. Open ${base}/proposal-pitching?view=studio in your browser and import the file instead.`);
-  const doc = await res.json().catch(() => ({}));
-  if (!res.ok || !doc.id) fail(`The Studio didn't accept the file: ${doc.error ?? `error ${res.status}`}`);
-  return `${base}/report/edit?id=${doc.id}`;
+/** Makes a draft on the site, in the linked project when there is one. Returns its address. */
+async function push(data, projectId) {
+  const doc = await studioFetch("/api/reports/import", { file: data, ...(projectId ? { projectId } : {}) });
+  return `${studioUrl()}/report/edit?id=${doc.id}`;
 }
 
 async function main() {
+  loadEnv();
   const { flags, positional } = parseArgs(process.argv.slice(2));
   const dir = positional[0];
   if (!dir || !existsSync(join(dir, "brief.json"))) fail("Give the client's output folder, with at least a brief.json in it, e.g. output/harbour-lodge");
   const files = {};
-  for (const name of ["brief", "geo", "traffic", "keywords", "rankings", "forecast", "tech", "summary"]) {
+  for (const name of ["brief", "geo", "traffic", "keywords", "rankings", "forecast", "tech", "summary", "web"]) {
     const path = join(dir, `${name}.json`);
     if (!existsSync(path)) continue;
     try {
@@ -202,9 +245,8 @@ async function main() {
   writeJson(out, data);
   console.log(`Wrote ${resolve(out)}`);
   for (const note of notes) console.log(`NOTE: ${note}`);
-  const studio = (process.env.STUDIO_URL || teamConfig().studioUrl).replace(/\/$/, "");
-  if (flags.push) console.log(`Draft created in the Studio: ${await push(data, studio)}`);
-  else console.log(`To edit and share it: open ${studio}/proposal-pitching?view=studio and import ${basename(out)}`);
+  if (flags.push) console.log(`Draft created in the Studio: ${await push(data, files.web?.projectId)}`);
+  else console.log(`To edit and share it: open ${studioUrl()}/proposal-pitching?view=studio and import ${basename(out)}`);
 }
 
 if (isMain(import.meta.url)) main().catch((e) => fail(e.message));

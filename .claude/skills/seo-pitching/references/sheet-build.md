@@ -41,7 +41,7 @@ Write into these ranges after cloning (A1 notation; quote tab names with spaces,
 `B` Category · `C` Sub-Category · `D` Keyword (EN) · `E` Search volume · `F` Type (Page/Blog) · `G` Matched URL.
 
 **Performance Forecast**
-- Organic: months `C4:C15` (set the trailing-12 months), `D` Historical, `E` Conservative, `F` Optimistic,
+- Organic: months `C4:C15` (the forecast's months), `D` Historical, `E` Conservative, `F` Optimistic,
   `G` = `=E−D` (formula already there — don't overwrite). Write `D4:F15`.
 - AI Visibility %: months `J4:J15`, forecast `K4:K15`.
 
@@ -51,21 +51,23 @@ Write into these ranges after cloning (A1 notation; quote tab names with spaces,
 
 ## Steps
 1. **Clone** the master (Drive connector `copy_file`): source = `masterTemplateId`,
-   name = `[SEO/GEO Proposal] <Client>`. This preserves all formatting, colours, frozen rows and charts.
+   name = `SEO/GEO Proposal - <Client>` (the property's name when a client has several). This preserves all formatting, colours, frozen rows and charts.
 2. **Read** the clone's tab/sheet ids (`get_spreadsheet`, fields `sheets.properties`).
-3. **Fill each tab** with the Sheets connector:
+3. **Where it lives:** `pitchFolderId` in `config/team.json` is the team's shared Drive folder. If it is set, make the copy
+   there. If not, the copy lands in the person's own Drive: tell them, and that colleagues need it shared with them.
+4. **Fill each tab** with the Sheets connector:
    - `update_values` for data ranges (A1 notation per tab, see tab references for the column layout).
    - `update_formulas` where the template uses formulas (e.g. CTR × volume, % of total).
    - Write values market-by-market where a block has per-market columns (Overview block B).
    - For charts: if the master already has native charts bound to data ranges, just write the data and the
      charts update. Only add a chart (`update_spreadsheet` → addChart) when a block has none (e.g. a new GEO
      competitor bar chart or forecast stacked chart).
-4. **GEO**: write `AI Visibility` + `GEO Report` on Overview; embed the GEO summary table/chart (and/or link
+5. **GEO**: write `AI Visibility` + `GEO Report` on Overview; embed the GEO summary table/chart (and/or link
    the full report) per `geo-snapshot.md`.
-5. **Attribution**: ensure each block's source cell is filled (`Data: DataForSEO`, `Source: Semrush …`, etc.).
+6. **Attribution**: ensure each block's source cell is filled (`Data: DataForSEO`, `Source: Semrush …`, etc.).
 
 ## Fill order (so cross-references resolve)
-General Information → Keywords (gives addressable volume) → Performance Forecast → Overview (needs forecast +
+General Information → Keywords (gives the searches to win) → Performance Forecast → Overview (needs forecast +
 GEO + technical summaries) → Technical → back-fill Overview Challenges from Technical/GEO.
 
 ## After building

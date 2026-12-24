@@ -9,7 +9,7 @@
 
 import { chmodSync, copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { ENV_FILES, ROOT, USER_ENV, isMain, loadEnv, parseArgs } from "./lib/cli.mjs";
+import { ENV_FILES, ROOT, USER_ENV, isMain, loadEnv, parseArgs, studioFetch } from "./lib/cli.mjs";
 
 const SERVICES = [
   {
@@ -44,6 +44,16 @@ const SERVICES = [
       return `works${left === undefined ? "" : `, $${Number(left).toFixed(2)} left`}`;
     },
   },
+  {
+    name: "AI Brand Mention",
+    keys: ["STUDIO_PASSWORD"],
+    unlocks: "running the GEO snapshot (and DataForSEO research) on the team's site and saving proposals there",
+    get: "the team",
+    check: async () => {
+      const s = await studioFetch("/api/pitch/auto");
+      return `signed in${s.ready ? ", automatic runs ready" : `, but its server still misses ${s.items.filter((i) => i.required && !i.set).map((i) => i.name).join(", ")}`}`;
+    },
+  },
 ];
 
 async function getJson(url, headers = {}) {
@@ -76,7 +86,7 @@ async function main() {
   for (const s of SERVICES) {
     const missing = s.keys.filter((k) => !process.env[k]);
     if (missing.length) {
-      console.log(`MISSING  ${s.name}: add ${missing.join(" and ")}. Needed for ${s.unlocks}. Get it at ${s.get}`);
+      console.log(`MISSING  ${s.name}: add ${missing.join(" and ")}. Needed for ${s.unlocks}. ${s.get.startsWith("http") ? `Get it at ${s.get}` : `Ask ${s.get} for it`}`);
       continue;
     }
     if (flags.online) {

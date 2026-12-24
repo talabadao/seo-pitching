@@ -6,17 +6,16 @@ performance by market, the AI/GEO summary, and the narrative (Challenges / Goals
 ## Block A — Current SEO Performance (a sample keyword table)
 Columns: **Type | Keyword | Ranking | Volume | Country**. ~6–10 representative **non-branded** buyer
 keywords the client already ranks for (mix of good and poor positions to show the gap).
-- Source: `scripts/dataforseo.mjs ranked-keywords <domain> --location <market> --limit 200`
-  → pick representative rows (highest volume / highest commercial intent / notable positions).
-- Or rebuild from a pasted Semrush "Organic Positions" screenshot — credit Semrush.
+- Source: `keywords.json`, the rows with a `position`. Pick representative ones: highest volume, close to a purchase,
+  some good and some poor positions.
 - `Type` = branded / non-branded (classify by whether the keyword contains the brand name).
 
 ## Block B — Current Organic Performance (by market)
 A small matrix: rows = metrics, columns = target markets (e.g. AU | NZ | UK | US).
 Rows: `Organic traffic per month - branded keywords`, `… - non-branded keywords`,
 `Total keyword ranking`, `Total keyword in top 10`.
-- Source: `scripts/dataforseo.mjs domain-overview <domain>` per market (run once per `--location`), or a
-  Semrush domain overview screenshot. Branded vs non-branded split: classify ranked keywords by brand match.
+- Source: `traffic.json` → `markets` (main market first), or its own totals when there is only one market. Rename the
+  headers `J1:M1` to the markets you have and clear the columns you don't. Branded = `totalMonthly` − `nonBrandMonthly`.
 
 ## Block C — AI / GEO summary (the GEO integration point)
 Two inline cells the master has (near the top of Overview):

@@ -1,12 +1,16 @@
 # How it fits together
 
 ```
-brief ─► research + SERPs ─► seed keywords ─► (person runs Semrush) ─► keywords.json ─┐
-                                                                                     ├─► Google Sheet (5 tabs)
-forecast.mjs ─► forecast.json     geo-snapshot.mjs ─► geo.json                         │
-crawler.mjs / sf-import.mjs ─► tech.json     traffic.json   rankings.json ─────────────┴─► proposal-data.mjs
-                                                                                              │
-                                                             web Studio ◄── proposal-data.json
+Asana task or brief ─► brief.json ─┬─► web.mjs start ─► project on the team's site ─► web.mjs wait / pull ─┐
+                                   │        (DataForSEO research, AI answers, audit)                       │
+                                   └─► Semrush CSV or dataforseo.mjs ─► keywords.mjs pool ─► topics.json   │
+                                                                         ─► keywords.mjs sort ─────────────┤
+                                                                                                           ▼
+             keywords.json   traffic.json   rankings.json   geo.json  +  forecast.mjs ─► forecast.json
+             crawler.mjs / sf-import.mjs ─► tech.json                 +  summary.json
+                                         │                                      │
+                                         ▼                                      ▼
+                              Google Sheet (5 tabs)              proposal-data.mjs --push ─► draft in the same project
 ```
 
 | Part | Does | Why there |
@@ -21,6 +25,10 @@ crawler.mjs / sf-import.mjs ─► tech.json     traffic.json   rankings.json �
 single unknown figure is `null`. `sources` says where each section came from. `proposal-data.mjs` writes it and refuses
 test data, unsourced files and forecasts that don't match their own inputs. The Studio turns a missing section into a
 block that waits for data and stays hidden from the client.
+
+`proposal-data.mjs` calculates a forecast again from the `inputs` in `forecast.json`, so an edited month is refused.
+`forecast.mjs` and the web's `forecast.ts` must give identical results; the first test in `tests/tools.test.mjs` and the web
+share the same worked example.
 
 The web edition also reads `geo.json` directly, for a snapshot on its own.
 

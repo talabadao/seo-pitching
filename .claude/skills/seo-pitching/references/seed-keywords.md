@@ -1,8 +1,8 @@
-# Reference: Seed Keywords (Phase A deliverable → the member runs these in Semrush)
+# Reference: Seed keywords
 
-Before the Keywords tab exists, you produce a **Seed Keyword list** for the member to paste into **Semrush**
-(Keyword Magic Tool / Organic Research), expand, and export. You do **not** finalize keywords here — you give
-good seeds so Semrush returns a rich, on-topic export that you later filter + cluster (`04-keywords.md`).
+Before the Keywords tab exists, you write a **seed keyword list** to expand in **Semrush** (Keyword Magic Tool) or with
+DataForSEO (`keyword-ideas`). You do **not** finalize keywords here — you give
+good seeds so the tool returns a rich, on-topic list that you later sort (`04-keywords.md`).
 
 ## Inputs to derive seeds from
 1. **Asana brief** — Industry, Primary Product Line / services, Audiences, Locations, Languages.
@@ -31,10 +31,8 @@ Local / venue:     restaurant mega kuningan · fine dining jakarta · private di
 Occasion:          romantic dinner jakarta · business dinner jakarta · birthday dinner jakarta
 Bahasa variants:   restoran jakarta · dimsum jakarta · restoran jepang jakarta · brunch jakarta
 ```
-Tell the member: *"Run these in Semrush (Keyword Magic, {market} database per language), export the keyword
-list with search volume, and send me the file (CSV/XLSX). I'll filter to buyer intent and cluster them into
-the Keywords tab."*
+Send them with the export steps in `semrush-export.md`: broad seeds go in Keyword Magic, one export each. With DataForSEO, the
+same seeds go in one `keyword-ideas` call.
 
-## Then pause
-This is a checkpoint. Don't fabricate the Keywords tab from the seeds — wait for the Semrush export. While
-waiting, you can build **General Information** (it only needs Asana + the research above).
+## Then
+Don't build the Keywords tab from the seeds: wait for the data. Meanwhile do the GEO snapshot and the site crawl.

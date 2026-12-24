@@ -1,44 +1,29 @@
-# Reference: Data sources (DataForSEO + Semrush screenshots/CSV)
+# Reference: where keyword and traffic data comes from
 
-Two input channels, per the team's decision: **DataForSEO API** (primary, live) and **pasted Semrush
-screenshots / CSV** (fallback, and for data only Semrush has).
+One tool per client: either DataForSEO (through the team's site, your own login or the connector) or Semrush. `keywords.mjs` refuses a mix.
 
-## DataForSEO (`scripts/dataforseo.mjs`)
-Keys: `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` in your key file (see pitch-setup). All commands print JSON; add `--dry-run` to see
-the request without spending credits, `--raw` for the full envelope.
+## The team's site
+`scripts/web.mjs start` runs the whole research on AI Brand Mention with the team's accounts: DataForSEO for the client, up to four competitors, keyword ideas and up to three more countries, then the GEO snapshot and a site audit. `wait --seo` brings the files back in the format of the other routes. Data is kept there for 30 days, so running it again doesn't pay twice. Topics were sorted by Claude on the site: read them before you fill the Sheet, and say so if one doesn't fit the client.
+
+## DataForSEO with your own login (`scripts/dataforseo.mjs`)
+`DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` in the key file. Save every result with `--out` in `output/<client-slug>/exports/`. The market goes in `--location "Australia" --language "English"`.
 
 | Command | Use |
 | --- | --- |
-| `domain-overview <domain>` | Organic traffic + keyword count (competitor table, Overview block B) |
-| `ranked-keywords <domain> --limit 200` | Keywords a domain ranks for (Overview block A, Keywords tab) |
-| `competitors <domain>` | Competing domains (General Information, competitor discovery) |
-| `search-volume "kw1,kw2,..."` | Exact volumes for a hand-picked keyword list (Keywords tab) |
-| `keyword-ideas "<seed>" --limit 300` | Expand a seed into related keywords + volumes (Keywords tab) |
-| `serp "<keyword>" --depth 10` | Top-10 organic SERP (who ranks where — competitor proof) |
+| `ranked-keywords <domain> --limit 1000` | Traffic and rankings: once for the client, once per competitor |
+| `keyword-ideas "<seed 1>,<seed 2>,…" --limit 1000` | Search demand. Up to 200 seeds in one call |
+| `serp "<keyword>" --depth 10` | Who really ranks: how to find competitors |
+| `competitors <domain>` | Sites ranking for the same searches. Expect booking sites among them |
+| `traffic-history <domain>` | The Historical column of the forecast tab |
+| `search-volume "kw1,kw2"` | Volumes for a few exact keywords |
 
-Always pass the right market: `--location "Australia" --language "English"` (or `--location-code` /
-`--language-code`). Run once per target market when the pitch spans several (AU/NZ/UK/US, or VN).
+A call costs $0.01 plus $0.0001 per row, so one with 1,000 rows is about $0.11. Say the total before you start: client + 4 competitors + ideas is about $0.65 for one market. `--dry-run` shows a request without paying. Client data for other countries goes next to `topics.json`, not in `exports/`.
 
-Cost: DataForSEO charges per call/row — prefer one `ranked-keywords`/`keyword-ideas` pull with a sensible
-`--limit` over many small calls. Cache results in `output/<client-slug>/`.
+## DataForSEO connector
+If the DataForSEO connector is on in Claude (Settings → Connectors → add `https://mcp.dataforseo.com/v3/mcp`), its answers arrive in the conversation, not in a file. That suits small lookups: a few SERPs to find competitors, the volume of ten keywords, one domain's totals. For lists of hundreds of keywords use the script or the site, because figures copied out of a conversation get dropped or changed.
 
-## Semrush screenshots / CSV (ingest → visualise natively)
-The team often pastes **Semrush screenshots** (organic positions, domain overview, competitor comparison,
-keyword gap). When a member pastes or attaches one:
-1. **Read the image** and extract the numbers into a small table (domain, authority score, organic traffic,
-   organic keywords, positions, volumes, etc.). The competitor-comparison screenshot maps directly to the
-   General Information + Overview competitor tables.
-2. **Rebuild it natively in the Sheet** — real cells + a native Sheet chart (bar/column), not the image.
-   This is what the member asked for: "visualise it in the Sheet" instead of pasting a picture.
-3. **Credit the source** in an adjacent cell/footnote: `Source: Semrush (screenshot, <date>)`.
-4. If a CSV export is provided instead, parse it directly (more reliable than OCR) and keep Semrush's numbers.
+## Semrush
+`references/semrush-export.md` has the message to send and what each export is for.
 
-### What Semrush has that DataForSEO may not (keep accepting screenshots for these)
-- Authority Score, Traffic share / branded-vs-branded split visuals, keyword-gap Venn, and the specific
-  competitor-comparison view the team uses. Use DataForSEO for live keyword/volume/rank/competitor pulls;
-  use Semrush paste for these extra views.
-
-## Attribution rule
-Every block on a tab says where its numbers came from: `Data: DataForSEO`, `Source: Semrush (screenshot,
-<date>)`, `Source: GEO snapshot`, or `Source: Screaming Frog`. Never present a rebuilt Semrush figure without
-crediting Semrush.
+## Attribution
+Every block on a tab says where its numbers came from: `DataForSEO, <date>`, `Semrush, <date>`, `GEO snapshot, <date>` or `Screaming Frog`. Traffic is always the tool's estimate, not the client's own analytics: say so next to it.
