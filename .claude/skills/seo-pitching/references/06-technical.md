@@ -1,27 +1,24 @@
 # Reference: Tab 5 — Technical (audit)
 
-The master's **Technical** tab is **consultative recommendations**, not a raw
-Screaming Frog dump. The crawler / SF export is the *evidence layer*; the agent turns findings into
-prioritised, client-readable recommendations. Every recommendation still traces to a taxonomy issue id.
+The **Technical** tab holds recommendations a client can read, not a raw crawl. The crawler or Screaming Frog
+export is the evidence; you turn it into prioritised recommendations in `technical.json`. Every one traces to a taxonomy issue id.
 
-## Columns (master layout — headers row 1, write from row 2)
-`Priority | Recommendation | What to do | Expected impact | Effort | Theme | What's wrong, in plain terms`
+## What to write
+`{ "recommendations": [{ "priority", "problem", "recommendation", "todo": ["1. …"], "impact", "effort", "theme" }] }`, most urgent first.
 
-- **Priority**: `P0 – Critical` | `P1 – High` | `P2 – Medium` (map taxonomy High→P0/P1, Medium→P1/P2, Low→P2;
-  a High issue that blocks indexing/AI citation = P0).
-- **Recommendation**: the action, one line (e.g. "Add accommodation, room, offer, review and FAQ structured data").
-- **What to do**: concrete numbered steps (specific to this site — real URLs, counts, page names from the crawl).
-- **Expected impact**: why it matters for SEO/GEO (tie to the buyer queries / AI answers at stake).
-- **Effort**: `Low (days)` | `Medium (1–2 weeks)` | `Medium (2–3 weeks)` | `High`.
-- **Theme**: e.g. `Identity & AI visibility`, `Crawl hygiene`, `Content`, `Technical base`.
-- **What's wrong, in plain terms**: a short plain-English summary (the first P0 row can carry a "quick wins vs
-  bigger fixes" overview, as in the reference sheet).
-- Sort rows P0 → P1 → P2.
+- **priority**: `P0 Critical`, `P1 High` or `P2 Medium` (taxonomy High → P0/P1, Medium → P1/P2, Low → P2; a High issue
+  that blocks indexing or AI citation is P0).
+- **problem**: what is wrong, in words the client's own team understands. "57 pages from the old site lead nowhere."
+- **recommendation**: the action in one line. "Redirect the 57 old addresses to their closest live page."
+- **todo**: numbered steps specific to this site: real pages, counts and names from the crawl.
+- **impact**: why it matters, tied to the buyer searches or AI answers at stake.
+- **effort**: `Days`, `1-2 weeks`, `3-4 weeks` or `Over a month`.
+- **theme**: `AI visibility`, `Crawling`, `Content` or `Technical base`.
 
 Group related taxonomy issues into one recommendation (e.g. all "Outside `<head>`" issues → one "fix head
 placement" recommendation; 57 × 4xx + redirect chains → one "fix migration 404s/redirects" recommendation).
 Keep the underlying issue ids + counts in `output/<client-slug>/tech.json` for the evidence trail and for the
-Overview → CHALLENGES → Technical bullets.
+challenges on Overview.
 
 ## Two ways to get the data
 
@@ -29,7 +26,7 @@ Overview → CHALLENGES → Technical bullets.
 ```bash
 node scripts/crawler.mjs https://www.<client-site> --max 80 --out output/<client-slug>/tech.json
 ```
-Returns `{ pagesCrawled, score, statusLabel, counts:{P1,P2,P3}, issues:[...] }` already in tab shape
+Returns `{ pagesCrawled, score, statusLabel, counts:{P1,P2,P3}, issues:[...] }` with
 (`issueName`, `issueType`, `issuePriority`, `urls`, `pctOfTotal`, `impact`, `description`, `howToFix`,
 `sampleUrls`). Covers on-page + indexability checks (titles, meta, H1/H2, canonicals, directives, viewport,
 structured data, images alt, mixed content, low content, robots/sitemap/llms, 4xx/5xx). **Not** a full
@@ -37,7 +34,7 @@ Screaming Frog (no JS rendering, no Core Web Vitals, no full link graph) — not
 
 ### B. Screaming Frog export (most reliable, full coverage)
 When the member runs Screaming Frog and pastes/exports the **Issues** report (CSV), parse it and map each
-row's issue name to a taxonomy `id`. Screaming Frog's own columns already match this tab:
+row's issue name to a taxonomy `id`. Its columns are:
 `Issue Name, Issue Type, Issue Priority, URLs, % of Total, Description, How To Fix`. Keep SF's numbers;
 use the taxonomy only to add the `Impact` (SEO/GEO) tag and to normalise naming. If both A and B exist,
 prefer B's counts and union any extra issue types the crawler found.
@@ -60,8 +57,7 @@ SF's complete set as real exports are imported with `--update-taxonomy`. (The co
 `scripts/crawler.mjs` only detects the on-page/indexability subset; SF covers the rest.)
 
 ## Feed the Overview tab
-From the audit, push the top 2–3 **P1/High** issues into Overview → CHALLENGES → Technical (each with
-Source `Screaming Frog` or `Data`), and the health **score** + P1/P2/P3 counts into the narrative.
+Turn the top one or two P0 items into challenges in `summary.json`, with `"evidence": "Technical tab"`.
 
 ## Taxonomy
 `templates/screaming-frog/issue-taxonomy.json` holds ~50 issues across 20 categories (Response Codes,

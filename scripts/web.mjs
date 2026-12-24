@@ -39,7 +39,7 @@ export function requestFrom(brief, flags, prompts) {
     competitors: (brief.competitors ?? []).map((c) => c.domain || c.name).filter(Boolean).slice(0, 10),
     ...(prompts.length ? { prompts } : { promptCount: Number(flags.count) || 10 }),
     ...(flags.only === "answers" ? { only: "answers" } : {}),
-    ...(typeof flags.agency === "string" ? { agency: flags.agency } : {}),
+    ...(typeof flags.agency === "string" || brief.agency ? { agency: typeof flags.agency === "string" ? flags.agency : brief.agency } : {}),
   };
 }
 
@@ -47,15 +47,17 @@ async function start(dir, flags) {
   const brief = readJson(join(dir, "brief.json"));
   if (!brief.client || !(brief.website || brief.domain)) fail("brief.json needs the client's name and website.");
   const prompts = typeof flags.prompts === "string" ? readFileSync(flags.prompts, "utf8").split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#")) : [];
-  const linked = existsSync(join(dir, "web.json")) ? readJson(join(dir, "web.json")).projectId : null;
+  const link = existsSync(join(dir, "web.json")) ? readJson(join(dir, "web.json")) : {};
+  const linked = link.projectId ?? null;
   const made = await studioFetch("/api/pitch/auto", { ...requestFrom(brief, flags, prompts), ...(linked ? { projectId: linked } : {}) });
-  writeJson(join(dir, "web.json"), { projectId: made.projectId, site: studioUrl() });
+  writeJson(join(dir, "web.json"), { ...link, projectId: made.projectId, site: studioUrl() });
   console.log(`${linked ? "Running again" : "Project made and running"}: ${studioUrl()}/proposal-pitching?view=projects`);
   console.log(`Follow it with: node scripts/web.mjs wait ${dir}`);
 }
 
 async function pull(dir, flags) {
-  const { projectId } = linkOf(dir);
+  const link = linkOf(dir);
+  const { projectId } = link;
   const { files, job } = await studioFetch(`/api/pitch/projects/${projectId}/export`);
   if (!files.geo) fail("The project has no AI answers yet.");
   for (const name of flags.seo ? ["geo", "keywords", "traffic", "rankings"] : ["geo"]) {
@@ -66,7 +68,12 @@ async function pull(dir, flags) {
   }
   const h = files.geo.headline;
   console.log(`AI visibility ${h.visibilityPct}%, #${h.rank} of ${h.brandsNamed} brands, from ${h.totalAnswers} answers on ${files.geo.meta.reportDateIso}.`);
-  if (job?.reportId) console.log(`Draft on the site: ${studioUrl()}/report/edit?id=${job.reportId}`);
+  if (job?.reportId) {
+    const url = `${studioUrl()}/report/edit?id=${job.reportId}`;
+    // For the Sheet. A proposal pushed from here is newer than the run's own draft, so its link stays.
+    if (!link.proposalUrl) writeJson(join(dir, "web.json"), { ...link, proposalUrl: url });
+    console.log(`Draft on the site: ${url}`);
+  }
 }
 
 async function wait(dir, flags) {

@@ -2,11 +2,9 @@
 
 ## Needs a real pitch
 - [ ] Run one client end to end on Desktop with real keys, then tighten the skills from what happened.
-- [ ] Check the master Sheet template by eye: spacing, column widths, colours. It was restyled without seeing it.
 - [ ] Agree the standard wording for goals, challenge themes, KPIs and the forecast note.
 
 ## Sheet
-- [ ] Add the GEO competitor bar chart to the master template (it is added at fill time for now).
 - [ ] A worked recipe for turning a Semrush screenshot into a native chart.
 
 ## GEO

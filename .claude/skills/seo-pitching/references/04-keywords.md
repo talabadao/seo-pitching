@@ -2,18 +2,14 @@
 
 Mirrors the master template's **Keywords** tab. The rows are in `output/<client-slug>/keywords.json`.
 
-## Columns (master layout — write from row 3, headers in row 2, col B onward)
-`Category | Sub-Category | Keyword (EN) | Search volume | Type | Matched URL on Website`
+## Columns
+`Category | Sub-category | Keyword | Searches a month | Google position | Page type | Matching page on the site`
 
-- **Category** = top-level priority cluster, e.g. `Branded`, `Accommodation`, `Meetings & Events`, `Offer`.
-  Only the first row of a category carries the label (blank for subsequent rows in that group).
-- **Sub-Category** = the intent/segment within the category, e.g. `Family`, `Couple`, `Location`,
-  `Business Hotel`, `Wedding Hotel`. Blank after the first row of a sub-group.
-- **Keyword (EN)** — one buyer/commercial keyword per row, grouped under its category/sub, volume desc.
-- **Search volume** — monthly volume. Exact number, or the `1-10` band for very-low-volume terms.
-- **Type** — the page type that should own it: `Page`, `Blog`, or `Blog/Page`.
-- **Matched URL on Website** — the existing client URL that targets it (blank = content gap → new page needed).
-  Find matches from the `ranked-keywords`/site crawl; a blank here is a strong pitch point ("no page for this").
+- **Category**: what the client sells, such as `Accommodation`, `Meetings & Events`, `Offers`. `Branded` is reserved for the client's own name. At most 5 besides Branded: Overview shows one line each.
+- **Sub-category**: the kind of buyer or intent: `Family`, `Location`, `Wedding`.
+- **Google position**: the client's best one, empty when it isn't in the top 100. It decides what counts as still to win.
+- **Page type**: `Page`, `Blog` or `Blog/Page`.
+- **Matching page**: the client's page that already targets it. Empty is a strong pitch point: no page for this.
 
 ## How to choose
 `scripts/keywords.mjs pool` puts the exports in one list, `pool.json`, with an id per keyword. You write `topics.json`, and `keywords.mjs sort` copies the figures. Never write a keyword or volume from memory.

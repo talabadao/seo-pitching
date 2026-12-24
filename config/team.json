@@ -1,5 +1,13 @@
 {
-  "masterTemplateId": "1eyPvoTidasCIzkO2QSATc3hhx59yRbCkG2-rDxSUUHE",
+  "masterTemplateId": "13vJ1LInXoiu0XUgk8sPuk_QkGBXEZe7xPm-c1menY1w",
+  "templateTabs": {
+    "General Information": 308031869,
+    "Overview": 962301698,
+    "AI Visibility": 1528829344,
+    "Keywords": 629703784,
+    "Performance Forecast": 468711627,
+    "Technical": 1018415455
+  },
   "pitchFolderId": "",
   "asanaProjectId": "1210458699691297",
   "asanaWorkspaceId": "1200720378024251",

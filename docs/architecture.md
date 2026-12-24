@@ -10,13 +10,13 @@ Asana task or brief ─► brief.json ─┬─► web.mjs start ─► project 
              crawler.mjs / sf-import.mjs ─► tech.json                 +  summary.json
                                          │                                      │
                                          ▼                                      ▼
-                              Google Sheet (5 tabs)              proposal-data.mjs --push ─► draft in the same project
+                              sheet.mjs ─► Google Sheet          proposal-data.mjs --push ─► draft in the same project
 ```
 
 | Part | Does | Why there |
 | --- | --- | --- |
 | Skills | Decide what to do next, read sites, group keywords, write prose | Needs judgement |
-| Scripts | Measure and calculate | Must give the same answer twice and be testable |
+| Scripts | Measure, calculate, and say what goes in which cell | Must give the same answer twice and be testable |
 | Connectors | Read Asana, fill the Sheet | The person's own access, no keys to manage |
 | `output/<client>/` | Holds each step's result | A pitch can stop and resume, and every number can be traced |
 

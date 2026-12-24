@@ -19,6 +19,7 @@ test("the brief becomes the run's request", () => {
   assert.deepEqual(r.locations, ["Australia", "New Zealand", "UK", "US"], "one main market and three to compare");
   assert.deepEqual([r.category, r.competitors, r.prompts, r.only], ["Hotel in Sydney", ["rival.com", "No Site"], ["q1"], "answers"]);
   assert.deepEqual(requestFrom({ ...brief, targetMarkets: [] }, {}, []).locations, ["Sydney"]);
+  assert.equal(requestFrom({ ...brief, agency: "artemis" }, {}, []).agency, "artemis");
 });
 
 test("start links the project, wait follows the run and brings the results back", () => {
@@ -42,6 +43,7 @@ test("a proposal is pushed to the linked project", () => {
   const r = run("proposal-data.mjs", [dir, "--push"], { fakes: true, env });
   assert.equal(r.code, 0, r.err);
   assert.match(r.out, /https:\/\/site.example\/report\/edit\?id=for-p_1/);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, "web.json"), "utf8")), { projectId: "p_1", proposalUrl: "https://site.example/report/edit?id=for-p_1" }, "the Sheet links to it");
 });
 
 test("problems are explained, and the password is never printed", () => {

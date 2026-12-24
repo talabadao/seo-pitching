@@ -17,16 +17,11 @@ node scripts/forecast.mjs --traffic output/<client-slug>/traffic.json --keywords
 ```
 Other assumptions: `--coverage`, `--ctr`, `--high-coverage`, `--high-ctr`, `--ai-share`, `--cvr`. Tell them what you changed and why, and write it on the tab.
 
-## Cells
-**Organic Traffic** (`C` Month, `D` Historical, `E` Conservative, `F` Optimistic, `G` formula):
-- `C4:C15`: `months[].month`, the forecast's own order. It starts the month after the data.
-- `D4:D15` Historical: the client's visits in **the same calendar month** last year, from `traffic.json` → `history` or `dataforseo.mjs traffic-history`. With Semrush, the monthly figures of the Domain Overview trend. Leave a month blank if you don't have it.
-- `E4:E15`: `months[].organic`. `F4:F15`: `months[].optimisticOrganic`.
-- `G` is the `=E−D` formula: don't overwrite it. If the client has been losing traffic, early months are below last year's. That is the honest picture: point it out instead of hiding it.
+## In the Sheet
+The tab calculates the same forecast with its own formulas. `sheet.mjs` writes only the inputs: the assumptions, the season per month, the first month, and last year's visits. `check` in `sheet.json` lists the totals the Sheet must reach.
 
-**AI Visibility (%)** (`J` Month, `K` Forecast): `J4:J15` the same months. `K4:K15` is a **target you propose**, not a calculation: from today's visibility (`geo.json` → `headline.visibilityPct`) up by 15 to 20 points in steps, never above 90. Label it "Target".
-
-Under the table, write the model in one line with this client's figures, plus the source and date of the data.
+- **Last year** comes from `traffic.json` → `history`: the team's site fills it, or `dataforseo.mjs traffic-history` does (put its `history` in `traffic.json`). With Semrush, leave it empty or use the monthly figures of the Domain Overview trend. If the client has been losing traffic, the early months are below last year's. That is the honest picture: point it out.
+- **AI visibility target** is a target you propose, not a calculation: 20 points above today by month 12, at most 90%. The yellow cell changes it.
 
 ## Talking points
 `growth.conservative.yearExtra` and `growth.optimistic.yearExtra` are the extra visits in year one, organic and AI search together. `commercialImpact.month12Enquiries` counts enquiries from the extra visits only.

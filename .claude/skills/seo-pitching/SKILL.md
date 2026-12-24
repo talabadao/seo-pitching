@@ -1,6 +1,6 @@
 ---
 name: seo-pitching
-description: Run a full SEO/GEO pitch for a client. Turns a brief (an Asana task or a written one) into a 5-tab Google Sheet (General Information, Overview, Keywords, Performance Forecast, Technical), a GEO snapshot and an editable web proposal. Use for "run a pitch", "make a pitching sheet", "build an SEO/GEO proposal", or when someone points at a pitch task.
+description: Run a full SEO/GEO pitch for a client. Turns a brief (an Asana task or a written one) into a designed 6-tab Google Sheet (General Information, Overview, AI Visibility, Keywords, Performance Forecast, Technical), a GEO snapshot and an editable web proposal. Use for "run a pitch", "make a pitching sheet", "build an SEO/GEO proposal", or when someone points at a pitch task.
 ---
 
 # SEO/GEO pitch
@@ -28,11 +28,16 @@ Then ask in one message for everything still missing. Usually that is:
 - the **main market**, the country customers search from. It decides the keywords and the forecast. For a hotel it is where guests book from, not where the hotel is. Up to three more markets are compared on traffic only.
 - competitors the client itself worries about
 - where the keyword data comes from (step 3)
+- which agency pitches, HOP or Artemis Digital: it sets the colours of the Sheet and the proposal
 
 Save `brief.json` (`schema/pitch-input.schema.json`), main market first in `targetMarkets`.
 
 ## 2. Make the Sheet
-Copy the master template now and share the link, so they can watch it fill: `references/sheet-build.md`. Fill **General Information** from the brief and the client's site: `references/02-general-information.md`.
+Copy the template now and share the link, so they can watch it fill: `references/sheet-build.md`. The Sheet is always filled the same way, now and after every later step:
+```bash
+node scripts/sheet.mjs output/<client-slug>
+```
+Send what it writes to `sheet.json` with the Sheets connector, then compare the cells under `check`. Start with **General Information**, from the brief and the client's site: `references/02-general-information.md`.
 
 ## 3. Get the keyword data
 Recommend the first one that works for them. Steps for each: `references/data-sources.md`.
@@ -59,30 +64,32 @@ node scripts/forecast.mjs --traffic output/<client-slug>/traffic.json --keywords
 ```
 
 ## 5. Fill Keywords, Overview and Performance Forecast
-`references/04-keywords.md`, `references/03-overview.md`, `references/05-performance-forecast.md`. After the team's-site route, run only the `forecast.mjs` line above first.
+Run `sheet.mjs` and send the writes. What each tab is for: `references/04-keywords.md`, `references/03-overview.md`, `references/05-performance-forecast.md`. After the team's-site route, run only the `forecast.mjs` line above first.
 
 ## 6. GEO snapshot, on the linked project
 ```bash
 node scripts/web.mjs start output/<client-slug> --only answers --prompts output/<client-slug>/prompts.txt
 node scripts/web.mjs wait output/<client-slug>
 ```
-This makes a project on the team's site, asks the questions there and brings back `geo.json`, so the Sheet and the site show the same percentage. Write and check the questions first, as in the geo-snapshot skill, steps 1 and 2. If they would rather run it themselves, they press "Run AI answers only" in the project and you run `web.mjs pull`. Without the site's password, use the geo-snapshot skill's own script. Cells: `references/geo-snapshot.md`.
+This makes a project on the team's site, asks the questions there and brings back `geo.json`, so the Sheet and the site show the same percentage. Write and check the questions first, as in the geo-snapshot skill, steps 1 and 2. If they would rather run it themselves, they press "Run AI answers only" in the project and you run `web.mjs pull`. Without the site's password, use the geo-snapshot skill's own script. What it fills and how to read it: `references/geo-snapshot.md`.
 
-## 7. Technical tab
-`tech.json` from `scripts/sf-import.mjs <export.csv> --out …`, or `scripts/crawler.mjs https://<site> --max 80 --out …` without an export. `references/06-technical.md`. Then go back to Overview for the challenges and goals, which draw on every other tab. Read a sample of each tab back to check it landed.
+## 7. Technical, challenges and goals
+Get `tech.json` from `scripts/sf-import.mjs <export.csv> --out …`, or `scripts/crawler.mjs https://<site> --max 80 --out …` without an export. Write the recommendations in `technical.json` (`references/06-technical.md`).
+
+Last, write the **challenges and goals** in `summary.json`, because they draw on every other tab (`references/03-overview.md`). Fill the Sheet once more and read Overview from top to bottom.
 
 ## 8. Proposal
-Write `summary.json`: `{ "summary", "keyTakeaway", "opportunities": [{ "title", "description" }] }`, two or three sentences each, using only figures already in the other files. Then, once they agree to upload the client's data to the team's site:
+Add to `summary.json`: `"summary"`, `"keyTakeaway"` and `"opportunities": [{ "title", "description" }]`, two or three sentences each, using only figures already in the other files. If they changed yellow cells in the forecast, run `forecast.mjs` with those values first. Then, once they agree to upload the client's data to the team's site:
 ```bash
 node scripts/proposal-data.mjs output/<client-slug> --push
 ```
-It checks sources and the forecast, lists what is missing, and makes an editable draft in the linked project. Fix what it refuses at the source; never edit `proposal-data.json`. Without `--push` it only writes the file, which they can import in the Studio.
+It checks sources and the forecast, lists what is missing, and makes an editable draft in the linked project. Fix what it refuses at the source; never edit `proposal-data.json`. Run `sheet.mjs` one last time: it now adds the proposal's link. Without `--push` it only writes the file, which they can import in the Studio.
 
 ## When they change something later
 SEO figures go from the Sheet's files to the site, and AI answers from the site to the Sheet. Only when they ask:
 - **New keyword or traffic data:** steps 4 and 5, then step 8. It makes a new draft; text they edited in the old one stays there.
 - **New GEO run:** `web.mjs start … --only answers` or a run on the site, then `web.mjs pull` and update the GEO cells.
-- **A number typed over in the Sheet** isn't in the files. Ask where it comes from, change it at the source and run the step again.
+- **A number or text typed over in the Sheet** isn't in the files, and the next `sheet.mjs` run would overwrite it. Ask where a number comes from, put it in the file and run the step again.
 
 ## Hand over
 Give the Sheet link, the Studio draft, what is missing and why, and the three strongest points for the pitch, each with its number. Offer to put the Sheet link in the Asana task's **Pitching File** field with a short comment, and do it only after a yes.

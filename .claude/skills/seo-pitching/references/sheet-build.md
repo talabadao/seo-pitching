@@ -1,112 +1,46 @@
-# Reference: Build the Google Sheet (clone master → fill)
+# Reference: the Google Sheet
 
-The output is a Google Sheet cloned from a **master template** and filled via the Google connector tools
-(no OAuth scripts needed — the member's Claude Code has Drive + Sheets connectors).
+One Sheet per pitch, copied from the team's template (`masterTemplateId` in `config/team.json`). `scripts/sheet.mjs` works out what to write where; you send it with the Google Drive and Sheets connectors.
 
-## Master template
-**The master (copy it per client, never edit it):** `masterTemplateId` in `config/team.json`.
-If you can't open it, the member's Google account hasn't been given access: ask them to request it from the team.
-A team without the template can create a new spreadsheet with the five tabs and the cell map below.
+## The template
+| Tab | Holds | Calculated by the Sheet itself |
+| --- | --- | --- |
+| General Information | Brief, competitors, traffic chart | Totals, size against the client |
+| Overview | Headline figures, markets, demand by topic, sample rankings, challenges, goals, KPIs | Everything except markets, challenges and goals |
+| AI Visibility | Brand ranking, engines, buyer questions, cited sites | Headline figures, bars |
+| Keywords | One row per keyword | The line of totals at the top |
+| Performance Forecast | Assumptions, chart, 12 months, visibility target | All months, from the yellow cells |
+| Technical | Recommendations, most urgent first | Counts per priority |
 
-It has 5 tabs with sample data removed (headers, labels, the KPI framework, formulas and formatting kept).
-Sheet (tab) ids in the master — **but after you clone, read the clone's own ids fresh** with
-`get_spreadsheet` (`fields: sheets.properties`), don't assume these:
+Cells with formulas are never written to. If a figure looks wrong, correct its input.
 
-| Tab | sheetId (master) |
-| --- | --- |
-| General Information | 229095277 |
-| Overview | 0 |
-| Keywords | 2146979944 |
-| Performance Forecast | 554803651 |
-| Technical | 194415135 |
+## Make the copy
+1. Drive connector, `copy_file`: `fileId` = `masterTemplateId`, title `SEO/GEO Proposal - <Client>` (the property's name when a client has several), `parentId` = `pitchFolderId` from `config/team.json` when it is set. Without a folder the copy lands in the person's own Drive: say so, and that colleagues need it shared with them.
+2. Never write in the template itself. If it can't be opened, the person's Google account has no access: ask them to request it from the team.
+3. Keep the Sheet's address in `brief.json` as `pitchingFileUrl`.
 
-## Cell map (where to write each tab — master layout)
-Write into these ranges after cloning (A1 notation; quote tab names with spaces, e.g. `'General Information'!B3`).
+## Fill it
+```bash
+node scripts/sheet.mjs output/<client-slug> --agency hop
+```
+`--agency artemis` for Artemis Digital, or put `"agency"` in `brief.json`. It writes `sheet.json`. Then, on the copy:
+1. `clear` → one `batch_clear_values` call.
+2. `writes` → one `update_values` call each, `range` and `values` exactly as they are. `null` skips a merged cell: keep it. They don't depend on each other, so send several at a time.
+3. `requests` → one `update_spreadsheet` call: the agency's colours and the row heights.
+4. **Check:** read each cell in `check` with `get_values`. It must show that figure (formatted, so 1218 shows as +1,218). If one doesn't, a write was missed or changed on the way: compare that tab with `sheet.json` and send it again. Don't type the right figure over the formula.
+5. Read Overview once from top to bottom, and look for `#REF!`, `#N/A` and text that is cut off.
 
-**General Information** — labels in col A (rows 3–11), write values in **B** (competitor sessions in **C**):
-`B3` Client · `B4` Website · `B5` Industry · `B6` Positioning · `B7` Location · `B8` Target Customers ·
-`B9` Target Languages · `B10` Target Markets · `B11:C13` Competitor name (B) + sessions/mo (C).
+Run it again whenever a file changes. It fills in what exists and says what is still missing, so the Sheet can be shared early and grow.
 
-**Overview**
-- Block A (sample keywords): headers `C2:G2`; data `C3:G8` (Type, Keyword, Ranking, Volume, Country).
-- Block B (organic by market): labels `I2:I5`, market headers `J1:M1` (AU/NZ/UK/US — rename as needed), values `J2:M5`.
-- GEO inline: `E9` AI Visibility %, `E10` GEO Report title/link.
-- Challenges: Content items `D16:D17` (Source in `E16:E17`); Technical items `D19:D20` (Source `E19:E20`).
-- Goals: `D24:D27`. KPI framework (`I15`) is pre-filled — leave it.
-- **GEO embed block** (added to the master): `D30` title; competitor ranking header `D32:H32`
-  (Brand, Visibility %, Share of Voice %, Listed first, Role), rows `D33:H38`; by-engine `D40:E42`;
-  cited sources `D44:E49`; full-report link `D51`/`E51`.
+## What you write yourself
+The script takes these from two files you make:
+- `summary.json`: `"challenges": [{ "area", "text", "evidence" }]` (up to 5), `"goals": ["…"]` (up to 4), and `"citations": { "<site>": "what to do there" }` for the cited sites.
+- `technical.json`: `"recommendations": [{ "priority", "problem", "recommendation", "todo": ["1. …"], "impact", "effort", "theme" }]`. Priority is `P0 Critical`, `P1 High` or `P2 Medium`; effort is `Days`, `1-2 weeks`, `3-4 weeks` or `Over a month`.
 
-**Keywords** — headers `B2:G2`; data from `B3` down:
-`B` Category · `C` Sub-Category · `D` Keyword (EN) · `E` Search volume · `F` Type (Page/Blog) · `G` Matched URL.
+## If they change something in the Sheet
+- **Yellow cells** in Performance Forecast are theirs to change; the Sheet recalculates. Before the proposal is made, read them and run `forecast.mjs` with the same values (`--coverage`, `--ctr`, `--high-coverage`, `--high-ctr`, `--ai-share`, `--cvr`), so the proposal shows the same forecast.
+- **Text** they rewrote: put it in `summary.json` or `technical.json` before you run `sheet.mjs` again, or it is overwritten.
+- **Before the Sheet goes to a client**, replace the Proposal link: it opens the editor. Use the client link from the Studio.
 
-**Performance Forecast**
-- Organic: months `C4:C15` (the forecast's months), `D` Historical, `E` Conservative, `F` Optimistic,
-  `G` = `=E−D` (formula already there — don't overwrite). Write `D4:F15`.
-- AI Visibility %: months `J4:J15`, forecast `K4:K15`.
-
-**Technical** — headers `A1:G1`; recommendations from `A2` down:
-`A` Priority (P0/P1/P2) · `B` Recommendation · `C` What to do · `D` Expected impact · `E` Effort ·
-`F` Theme · `G` What's wrong, in plain terms.
-
-## Steps
-1. **Clone** the master (Drive connector `copy_file`): source = `masterTemplateId`,
-   name = `SEO/GEO Proposal - <Client>` (the property's name when a client has several). This preserves all formatting, colours, frozen rows and charts.
-2. **Read** the clone's tab/sheet ids (`get_spreadsheet`, fields `sheets.properties`).
-3. **Where it lives:** `pitchFolderId` in `config/team.json` is the team's shared Drive folder. If it is set, make the copy
-   there. If not, the copy lands in the person's own Drive: tell them, and that colleagues need it shared with them.
-4. **Fill each tab** with the Sheets connector:
-   - `update_values` for data ranges (A1 notation per tab, see tab references for the column layout).
-   - `update_formulas` where the template uses formulas (e.g. CTR × volume, % of total).
-   - Write values market-by-market where a block has per-market columns (Overview block B).
-   - For charts: if the master already has native charts bound to data ranges, just write the data and the
-     charts update. Only add a chart (`update_spreadsheet` → addChart) when a block has none (e.g. a new GEO
-     competitor bar chart or forecast stacked chart).
-5. **GEO**: write `AI Visibility` + `GEO Report` on Overview; embed the GEO summary table/chart (and/or link
-   the full report) per `geo-snapshot.md`.
-6. **Attribution**: ensure each block's source cell is filled (`Data: DataForSEO`, `Source: Semrush …`, etc.).
-
-## Fill order (so cross-references resolve)
-General Information → Keywords (gives the searches to win) → Performance Forecast → Overview (needs forecast +
-GEO + technical summaries) → Technical → back-fill Overview Challenges from Technical/GEO.
-
-## After building
-- Offer to write the Sheet URL into the Asana task's **Pitching File** field (`update_tasks`) with a short comment
-  (`add_comment`). Do it only after the member says yes.
-- Keep per-client JSON artifacts (everything in `output/<client-slug>/`) locally
-  (gitignored) so a run can resume or be audited.
-
-## Formatting rules (match the real sheets)
-- Hide gridlines on presentation tabs (the master already does).
-- Numbers: `1.2K`, `4.4K` for thousands; percentages with one decimal; volumes exact or the `1-10` band.
-- Keep the template's fonts/colours — don't restyle per client. One brand look for all pitches.
-- Don't delete template helper rows/labels; write into the value cells the template expects.
-
-## Template design / formatting (the master is already styled — clones inherit it)
-The master template has been reformatted for readability, so **a fresh clone comes pre-styled — do not
-re-run the formatting pass**. Keep to this design language when you add any new block:
-- **Section header band:** background `#2B3038` (rgb 0.169/0.188/0.235), **bold white** text. Used for tab
-  titles, "Current SEO Performance", "Current Organic Performance", CHALLENGES, GOALS, the KPI header, the GEO
-  block header, and every table's top banner (Keywords/Technical/Forecast).
-- **Table header row:** light fill `#EFF1F5` (0.937/0.945/0.961), bold dark text, with a light border.
-- **Borders:** `#D9DCE1` outer, `#EBEDF0` inner — on the Overview tables, Keywords, Forecast, and the GEO table.
-- **Priority colours (Technical, conditional format on col A):** P0 → red `#F5CCCC`, P1 → amber `#FFE6B3`,
-  P2 → grey `#E6E8ED` (all bold).
-- **Number formats:** counts `#,##0`; AI-Visibility forecast `0"%"`; GEO Visibility/SOV `0.0"%"`.
-- **Column widths** are set per tab (wide wrap columns for long prose: Overview col D/I, Technical C/D/G,
-  Keywords D/G). Long-text cells use WRAP + TOP vertical align.
-- **Freezes:** Keywords 2 rows, Technical 1 row, Performance Forecast 3 rows.
-- General Information title cell = `GENERAL INFORMATION`.
-This is a first pass done without a live visual — fine-tune spacing/colour on Desktop where you can see it.
-
-## Gotchas (learned from the first real run)
-- **Merged cells silently drop writes.** A write to a cell that is *not the top-left* of a merge is ignored
-  (no error, value vanishes). The template once had vertical merges in the **Keywords**
-  Category/Sub-Category columns; the master's Keywords data body (`B3:G40`) has since been **unmerged** so
-  clones fill cleanly. Still be defensive: after cloning, if a column that should repeat labels (Category/Sub)
-  comes back blank where you wrote a value, unmerge the body first —
-  `update_spreadsheet` → `unmergeCells` over the tab's data range — then re-write. Always read-back a sample
-  range after filling to confirm values landed.
-- **General Information** keeps a styled merge at `C2:D10`; competitor rows start at `B11` (col C = sessions),
-  so they're unaffected. Single-value fields are in col **B** (not merged).
-- **Performance Forecast** `G` column is the `=E−D` delta formula — write `D:F`, never `G`.
+## Changing the template
+Anyone with edit access can restyle it: colours come from the theme, so new cells should use theme colours. Moving or adding rows means changing the ranges in `scripts/sheet.mjs` and its tests too. A new template file also needs its id and tab ids in `config/team.json`.

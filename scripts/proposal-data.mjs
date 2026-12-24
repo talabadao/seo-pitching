@@ -220,8 +220,8 @@ export function assemble(files, today = new Date().toISOString()) {
 }
 
 /** Makes a draft on the site, in the linked project when there is one. Returns its address. */
-async function push(data, projectId) {
-  const doc = await studioFetch("/api/reports/import", { file: data, ...(projectId ? { projectId } : {}) });
+async function push(data, projectId, agency) {
+  const doc = await studioFetch("/api/reports/import", { file: data, ...(projectId ? { projectId } : {}), ...(agency ? { agency } : {}) });
   return `${studioUrl()}/report/edit?id=${doc.id}`;
 }
 
@@ -245,7 +245,11 @@ async function main() {
   writeJson(out, data);
   console.log(`Wrote ${resolve(out)}`);
   for (const note of notes) console.log(`NOTE: ${note}`);
-  if (flags.push) console.log(`Draft created in the Studio: ${await push(data, files.web?.projectId)}`);
+  if (flags.push) {
+    const url = await push(data, files.web?.projectId, files.brief.agency);
+    writeJson(join(dir, "web.json"), { ...files.web, proposalUrl: url });
+    console.log(`Draft created in the Studio: ${url}`);
+  }
   else console.log(`To edit and share it: open ${studioUrl()}/proposal-pitching?view=studio and import ${basename(out)}`);
 }
 

@@ -1,5 +1,15 @@
 {
   "summary": "Most of Harbour Lodge's organic visits come from people who already know its name. Only 40 of 310 visits a month come from other searches, while its main topics are searched 5,900 times a month.",
   "keyTakeaway": "Two of the three accommodation searches with the most demand have a page missing.",
-  "opportunities": []
+  "opportunities": [],
+  "challenges": [
+    {
+      "area": "Content",
+      "text": "Searches for accommodation near the harbour add up to 2,400 a month, and the site has no page for them.",
+      "evidence": "Keywords tab"
+    }
+  ],
+  "goals": [
+    "Win direct bookings from people looking for a place near the harbour."
+  ]
 }

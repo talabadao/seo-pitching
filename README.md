@@ -28,7 +28,7 @@ You need [Node.js](https://nodejs.org) 18 or newer. There is nothing else to ins
 | Say | You get |
 | --- | --- |
 | "Run a pitch", then choose one of the open Asana tasks | The same as below, with the brief from Asana |
-| "Run a pitch for Harbour Lodge, harbourlodge.com, Australia" | A 5-tab Google Sheet, a GEO snapshot and an editable proposal |
+| "Run a pitch for Harbour Lodge, harbourlodge.com, Australia" | A 6-tab Google Sheet in your agency's colours, a GEO snapshot and an editable proposal |
 | "GEO snapshot for Harbour Lodge in Sydney" | How often ChatGPT and Google AI name the brand, against its competitors |
 | "Forecast traffic from 310 visits a month and 5,180 searches we don't rank for" | A 12-month organic and AI traffic forecast |
 
@@ -67,7 +67,7 @@ and every number names its source. The forecast is a fixed formula, the same one
 
 ## For whoever maintains this
 
-- `config/team.json`: the Sheet template, the shared Drive folder for new Sheets (`pitchFolderId`), Asana project and web
+- `config/team.json`: the Sheet template and its tab ids, the shared Drive folder for new Sheets (`pitchFolderId`), Asana project and web
   app address. Change these to use it with another team.
 - `npm test` runs the checks. No keys or network needed.
 - `docs/architecture.md` explains how the parts fit; `docs/roadmap.md` lists what is next.

@@ -1,49 +1,20 @@
-# Reference: Tab 2 — Overview (current status + GEO)
+# Reference: Tab 2 — Overview
 
-Mirrors the master template's **Overview** tab. Four blocks: current SEO performance, current organic
-performance by market, the AI/GEO summary, and the narrative (Challenges / Goals / KPI framework).
+The page people read first. Most of it is calculated from the other tabs. You decide two things: the challenges and the goals, in `summary.json`.
 
-## Block A — Current SEO Performance (a sample keyword table)
-Columns: **Type | Keyword | Ranking | Volume | Country**. ~6–10 representative **non-branded** buyer
-keywords the client already ranks for (mix of good and poor positions to show the gap).
-- Source: `keywords.json`, the rows with a `position`. Pick representative ones: highest volume, close to a purchase,
-  some good and some poor positions.
-- `Type` = branded / non-branded (classify by whether the keyword contains the brand name).
+## Challenges
+Up to 5: `{ "area": "Content", "text": "…", "evidence": "Keywords tab" }`.
+- `area`: Content, Technical, AI visibility or Competition.
+- `text`: one or two sentences, at most 250 characters, specific to this site and with its figure. "Family and group searches add up to 3,760 a month, and the site has no page for either."
+- `evidence`: the tab or file the figure is in. A challenge without evidence is an opinion, so leave it out.
 
-## Block B — Current Organic Performance (by market)
-A small matrix: rows = metrics, columns = target markets (e.g. AU | NZ | UK | US).
-Rows: `Organic traffic per month - branded keywords`, `… - non-branded keywords`,
-`Total keyword ranking`, `Total keyword in top 10`.
-- Source: `traffic.json` → `markets` (main market first), or its own totals when there is only one market. Rename the
-  headers `J1:M1` to the markets you have and clear the columns you don't. Branded = `totalMonthly` − `nonBrandMonthly`.
+Look for them in this order: questions where a rival is named instead (`geo.json`), topics with demand and no matching page (`keywords.json`), P0 and P1 items (`tech.json`), the gap to the closest competitor (`traffic.json`).
 
-## Block C — AI / GEO summary (the GEO integration point)
-Two inline cells the master has (near the top of Overview):
-- **AI Visibility** (`E9`) = the client's visibility % from `output/<client-slug>/geo.json` → `headline.visibilityPct`.
-- **GEO Report** (`E10`) = title + link of the snapshot, e.g. "<Client>: GEO visibility snapshot".
+## Goals
+Up to 4, each a result the client would recognise as theirs, tied to a challenge above: being named first for a kind of question, page one for a topic, more direct bookings, less dependence on booking sites. No promise the forecast doesn't support.
 
-Plus the master has a **GEO embed block lower on the tab** (`D30` downward) for the chosen "embed summary +
-link full report" approach — fill it from `output/<client-slug>/geo.json`:
-- `D32:H38` **Competitor ranking**: Brand · Visibility % · Share of Voice % · Listed first · Role
-  (from `geoSnapshot.competitors`, client row highlighted).
-- `D40:E42` **By engine**: ChatGPT % and Google AI Overview % (from `byEngine[].targetVisibilityPct`).
-- `D44:E49` **Top cited sources** (from `citationSources`): Domain · Answers.
-- `E51` **Full GEO report** link (the rich PDF/HTML — the "2 versions + link" part).
-- After filling, add a native **bar chart** of the competitor Visibility % column (`addChart`, COLUMN) anchored
-  beside the table so the ranking is visual.
-
-## Block D — Narrative
-- **CHALLENGES** split into **Content** and **Technical**, each item with a **Source** tag in the next column
-  (`Data` for tool-derived, or `Semrush`/`Screaming Frog`/`GEO snapshot`). Pull Technical challenges from the
-  crawler/Screaming Frog output (the top P1/P2 issues) and GEO gaps from `output/<client-slug>/geo.json`.
-- **GOALS** — 3–4 commercial goals (rank-first on buyer queries, capture direct bookings, appear in AI
-  planning, reduce OTA dependence). Ground them in the data above.
-- **OUR SUCCESS MEASURE BY** — the KPI framework (keep the template's four groups):
-  1. Visibility/KPI (LLM traffic, organic traffic, prompts tier 10–50, GG AI Overview, rankings)
-  2. Acquisition – Organic (bounce rate, time on page)
-  3. Brand visibility (brand search volume, share of search)
-  4. Lead-gen (leads / key events)
-
-## Rules
-- Every number carries a source. Challenges must trace to a tool run or a pasted export.
-- Keep challenge statements to 1–2 sentences, concrete and specific to this site.
+## The rest
+- **Markets**: `traffic.json` → `markets`. The main market's column is what the forecast starts from.
+- **Demand by topic**: added up from the Keywords tab, 5 topics at most.
+- **Where the client ranks today**: `sheet.mjs` picks the most searched keywords. Overwrite a name in that column with another keyword from the Keywords tab to show that one instead.
+- **How we measure success** is the team's standard text.

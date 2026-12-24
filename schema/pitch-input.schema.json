@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://artemisdigital.com/schemas/pitch-input.schema.json",
   "title": "SEO/GEO Pitch Input Brief",
-  "description": "The working brief the pitching agent assembles from Asana + research and reuses across all 5 tabs. Save as output/<client-slug>/brief.json (gitignored).",
+  "description": "The working brief the pitching agent assembles from Asana + research and reuses across all tabs. Save as output/<client-slug>/brief.json (gitignored).",
   "type": "object",
   "required": ["client", "website", "domain", "market"],
   "properties": {
@@ -38,6 +38,7 @@
     },
     "seedKeywords": { "type": "array", "items": { "type": "string" } },
     "scope": { "type": "array", "items": { "type": "string" }, "description": "Potential SEO scope of work (from Asana)" },
+    "agency": { "type": "string", "enum": ["hop", "artemis"], "description": "Who is pitching: Heads On Pillows or Artemis Digital. Sets the colours of the Sheet and the proposal" },
     "budget": { "type": ["number", "null"], "description": "Internal — keep off the client Sheet unless asked" },
     "owner": { "type": "string", "description": "Sales PIC / AM pitching this" },
     "asanaTaskUrl": { "type": "string" },
