@@ -16,9 +16,9 @@ node scripts/forecast.mjs \
   AI-Search = 33.3% of organic at M12, 2.5% enquiry CVR.
 
 Output = `{ baselineMonthly, assumptions{ ctrTiers }, months[12]{organic,aiSearch}, commercialImpact }`.
-Run `node scripts/forecast.mjs --self-test` to confirm the engine (Trek Indonesia → M12 organic 592).
+Run `node scripts/forecast.mjs --self-test` to confirm the engine (M12 organic 592 for the reference case).
 
-## Master tab layout (Sydney Lodges structure) — map the script onto these columns
+## Master tab layout: map the script onto these columns
 The master's **Performance Forecast** tab has two mini-tables:
 
 **Organic Traffic** (`C`=Month, `D`=Historical, `E`=Conservative, `F`=Optimistic, `G`=`=E−D` formula):
@@ -34,11 +34,11 @@ The master's **Performance Forecast** tab has two mini-tables:
 
 **AI Visibility (%)** (`J`=Month, `K`=Forecast):
 - `J4:J15` same 12 months. `K4:K15` = a visibility-% ramp from **current GEO visibility**
-  (`output/geo.json` → `headline.visibilityPct`) up to a 12-month target (e.g. +15–20 pts, stepped like the
+  (`output/<client-slug>/geo.json` → `headline.visibilityPct`) up to a 12-month target (e.g. +15–20 pts, stepped like the
   template's 45→65). This column tracks **AI visibility %**, not AI traffic.
 
 > The script also returns an AI-**traffic** ramp (`months[].aiSearch`) and `commercialImpact` — keep those in
-> `output/<client>.forecast.json` for talking points / the ai-brand-mention PDF; the Sheet tab itself uses the
+> `output/<client-slug>/forecast.json` for talking points / the ai-brand-mention PDF; the Sheet tab itself uses the
 > visibility-% column above. If the team later wants AI-traffic columns on the Sheet, add them from `aiSearch`.
 
 Put the **assumptions + CTR tier table** (from `assumptions.ctrTiers`) in a note or a small block beside the
@@ -49,12 +49,12 @@ There are **two** forecast models in the Artemis world; don't mix their numbers 
 
 **A. Deterministic model (this script — used by the ai-brand-mention PDF proposal).** Default.
 `M12 organic = addressable × coverage% × blendedCTR`, shaped by a fixed S-curve, plus an AI-Search layer.
-Auditable and reproducible. *Example: Trek (baseline 9, addressable 17,950) → M12 organic 592, AI 197.*
+Auditable and reproducible. *Example: baseline 9, addressable 17,950 → M12 organic 592, AI 197.*
 
-**B. Legacy Google-Sheet seasonality model (older Trek/TRIBE sheets).**
+**B. Legacy Google-Sheet seasonality model (older sheets).**
 `Target = total volume × single CTR`, then the 12-month shape is driven by a **competitor's seasonality
-curve** (its Semrush monthly traffic) × declining growth multipliers (e.g. 400% → 115%). *Example: Trek
-reached ~1,266 at M12 this way.* This reflects seasonality but is less transparent and easy to over-fit.
+curve** (its Semrush monthly traffic) × declining growth multipliers (e.g. 400% → 115%). *Example: the same
+case reached ~1,266 at M12 this way.* This reflects seasonality but is less transparent and easy to over-fit.
 
 ### Recommended: hybrid
 Use **A** for the defensible target and the AI-Search layer, then **overlay seasonality** for the monthly

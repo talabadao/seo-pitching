@@ -21,37 +21,27 @@
 //   --language "English"        Language name (default "English").      Or --language-code en.
 //   --limit N / --depth N       Result cap where applicable.
 //   --raw                       Print the full DataForSEO response envelope.
+//   --out FILE                  Save the JSON to a file instead of printing it.
 //   --dry-run                   Print the endpoint + request body; make no network call.
 //   --json                      (default) machine-readable JSON output.
 //
 // Examples:
-//   node scripts/dataforseo.mjs domain-overview sydneylodges.com --location Australia
-//   node scripts/dataforseo.mjs ranked-keywords sydneylodges.com --location Australia --limit 200
-//   node scripts/dataforseo.mjs keyword-ideas "randwick accommodation" --location Australia --limit 300
-//   node scripts/dataforseo.mjs serp "cheap accommodation randwick" --location Australia --depth 10
+//   node scripts/dataforseo.mjs domain-overview harbourlodge.com --location Australia
+//   node scripts/dataforseo.mjs ranked-keywords harbourlodge.com --location Australia --limit 200
+//   node scripts/dataforseo.mjs keyword-ideas "sydney accommodation" --location Australia --limit 300
+//   node scripts/dataforseo.mjs serp "cheap accommodation sydney" --location Australia --depth 10
+
+import { loadEnv, parseArgs, writeJson } from "./lib/cli.mjs";
+
+loadEnv();
 
 const BASE = "https://api.dataforseo.com/v3";
-
-function parseArgs(argv) {
-  const positional = [];
-  const flags = {};
-  for (let i = 0; i < argv.length; i++) {
-    const t = argv[i];
-    if (t.startsWith("--")) {
-      const key = t.slice(2);
-      const next = argv[i + 1];
-      if (next === undefined || next.startsWith("--")) flags[key] = true;
-      else { flags[key] = next; i++; }
-    } else positional.push(t);
-  }
-  return { positional, flags };
-}
 
 function authHeader() {
   const login = process.env.DATAFORSEO_LOGIN;
   const password = process.env.DATAFORSEO_PASSWORD;
   if (!login || !password) {
-    throw new Error("Missing DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD. Copy .env.example → .env and fill them in, or export them in your shell.");
+    throw new Error("DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD are not set. Run doctor.mjs --init and add them to your key file.");
   }
   return "Basic " + Buffer.from(`${login}:${password}`).toString("base64");
 }
@@ -93,7 +83,9 @@ function firstResult(json) {
 }
 
 function out(data, flags, full) {
-  console.log(JSON.stringify(flags.raw ? full : data, null, 2));
+  const result = flags.raw ? full : data;
+  if (typeof flags.out === "string") { writeJson(flags.out, result); console.error(`Wrote ${flags.out}`); }
+  else console.log(JSON.stringify(result, null, 2));
 }
 
 // --- Commands ---------------------------------------------------------------
@@ -188,7 +180,7 @@ async function main() {
   const handler = COMMANDS[cmd];
   if (!handler || !positional[0]) {
     console.error("DataForSEO client. Commands:\n  " + Object.keys(COMMANDS).join("\n  "));
-    console.error("\nExample: node scripts/dataforseo.mjs ranked-keywords sydneylodges.com --location Australia --limit 200");
+    console.error("\nExample: node scripts/dataforseo.mjs ranked-keywords harbourlodge.com --location Australia --limit 200");
     process.exit(1);
   }
   try {

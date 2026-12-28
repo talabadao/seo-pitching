@@ -20,11 +20,11 @@ Rows: `Organic traffic per month - branded keywords`, `… - non-branded keyword
 
 ## Block C — AI / GEO summary (the GEO integration point)
 Two inline cells the master has (near the top of Overview):
-- **AI Visibility** (`E9`) = the client's visibility % from `output/geo.json` → `headline.visibilityPct`.
+- **AI Visibility** (`E9`) = the client's visibility % from `output/<client-slug>/geo.json` → `headline.visibilityPct`.
 - **GEO Report** (`E10`) = title + link of the snapshot, e.g. "<Client>: GEO visibility snapshot".
 
 Plus the master has a **GEO embed block lower on the tab** (`D30` downward) for the chosen "embed summary +
-link full report" approach — fill it from `output/geo.json`:
+link full report" approach — fill it from `output/<client-slug>/geo.json`:
 - `D32:H38` **Competitor ranking**: Brand · Visibility % · Share of Voice % · Listed first · Role
   (from `geoSnapshot.competitors`, client row highlighted).
 - `D40:E42` **By engine**: ChatGPT % and Google AI Overview % (from `byEngine[].targetVisibilityPct`).
@@ -36,7 +36,7 @@ link full report" approach — fill it from `output/geo.json`:
 ## Block D — Narrative
 - **CHALLENGES** split into **Content** and **Technical**, each item with a **Source** tag in the next column
   (`Data` for tool-derived, or `Semrush`/`Screaming Frog`/`GEO snapshot`). Pull Technical challenges from the
-  crawler/Screaming Frog output (the top P1/P2 issues) and GEO gaps from `output/geo.json`.
+  crawler/Screaming Frog output (the top P1/P2 issues) and GEO gaps from `output/<client-slug>/geo.json`.
 - **GOALS** — 3–4 commercial goals (rank-first on buyer queries, capture direct bookings, appear in AI
   planning, reduce OTA dependence). Ground them in the data above.
 - **OUR SUCCESS MEASURE BY** — the KPI framework (keep the template's four groups):

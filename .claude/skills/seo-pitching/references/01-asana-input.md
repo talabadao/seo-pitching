@@ -1,7 +1,7 @@
 # Reference: Asana input → client brief
 
 The pitch input lives in the Asana project **SEOGEO Pitching (Consultant & AEs)**
-(`gid 1210458699691297`, workspace `1200720378024251`). Each client/pitch is one task. Read the task
+(`asanaProjectId` and `asanaWorkspaceId` in `config/team.json`). Each client/pitch is one task. Read the task
 with the Asana connector (`get_task` with `opt_fields` including `custom_fields.name`,
 `custom_fields.display_value`, `notes`, `attachments`, `permalink_url`).
 
@@ -24,7 +24,7 @@ Pitches in flight are usually in **Client's discovery** or **Pitching Preparing*
 | Estimated Budget | Budget (internal; keep off the client Sheet unless asked) | — |
 | Potential tiers / Potential leads | Lead quality (internal) | — |
 | Sales PIC / AM | Owner (who's pitching) | hand-off, Asana comment |
-| Pitching File | Existing/target Sheet URL — **write the final Sheet link here** | step 8 |
+| Pitching File | Existing/target Sheet URL. The final Sheet link goes here, once the member agrees | hand-over |
 | [SEO] Priority / [SEO] Task Status | Workflow status (internal) | — |
 
 Also read the task **notes** and **attachments**: the notes often contain a Drive/Sheet link and context
@@ -48,4 +48,4 @@ Record which fields came from Asana vs research so the General Information tab c
   "seedKeywords": [], "scope": [], "owner": "", "asanaTaskUrl": "", "pitchingFileUrl": ""
 }
 ```
-Save this as `output/<client-slug>.brief.json` (gitignored) so a run can resume.
+Save this as `output/<client-slug>/brief.json` (gitignored) so a run can resume.

@@ -1,6 +1,6 @@
 # Reference: Tab 5 — Technical (audit)
 
-The master's **Technical** tab (Sydney Lodges layout) is **consultative recommendations**, not a raw
+The master's **Technical** tab is **consultative recommendations**, not a raw
 Screaming Frog dump. The crawler / SF export is the *evidence layer*; the agent turns findings into
 prioritised, client-readable recommendations. Every recommendation still traces to a taxonomy issue id.
 
@@ -20,14 +20,14 @@ prioritised, client-readable recommendations. Every recommendation still traces 
 
 Group related taxonomy issues into one recommendation (e.g. all "Outside `<head>`" issues → one "fix head
 placement" recommendation; 57 × 4xx + redirect chains → one "fix migration 404s/redirects" recommendation).
-Keep the underlying issue ids + counts in `output/<client>.tech.json` for the evidence trail and for the
+Keep the underlying issue ids + counts in `output/<client-slug>/tech.json` for the evidence trail and for the
 Overview → CHALLENGES → Technical bullets.
 
 ## Two ways to get the data
 
 ### A. Desktop crawler (open network)
 ```bash
-node scripts/crawler.mjs https://www.<client-site> --max 80 --out output/tech.json
+node scripts/crawler.mjs https://www.<client-site> --max 80 --out output/<client-slug>/tech.json
 ```
 Returns `{ pagesCrawled, score, statusLabel, counts:{P1,P2,P3}, issues:[...] }` already in tab shape
 (`issueName`, `issueType`, `issuePriority`, `urls`, `pctOfTotal`, `impact`, `description`, `howToFix`,
@@ -44,7 +44,7 @@ prefer B's counts and union any extra issue types the crawler found.
 
 Use **`scripts/sf-import.mjs`** to parse the export:
 ```bash
-node scripts/sf-import.mjs <issues_export.csv> --out output/tech.json --update-taxonomy
+node scripts/sf-import.mjs <issues_export.csv> --out output/<client-slug>/tech.json --update-taxonomy
 ```
 It reads SF's columns (`Issue Name, Issue Type, Issue Priority, URLs, % of Total, Description, How To Fix`),
 maps each to its taxonomy `id` + SEO/GEO `impact`, sorts by priority, and (with `--update-taxonomy`) adds any

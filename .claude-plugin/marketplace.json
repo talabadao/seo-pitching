@@ -1,0 +1,8 @@
+{
+  "name": "artemis",
+  "owner": { "name": "Artemis Digital" },
+  "description": "Artemis Digital's Claude Code tools",
+  "plugins": [
+    { "name": "seo-pitching", "source": "./", "description": "Run an SEO/GEO pitch or an AI visibility snapshot from Claude Code." }
+  ]
+}

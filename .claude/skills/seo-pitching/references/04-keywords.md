@@ -1,6 +1,6 @@
 # Reference: Tab 3 — Keywords (potential keywords by topic)
 
-Mirrors the master template's **Keywords** tab (the evolved Sydney Lodges layout).
+Mirrors the master template's **Keywords** tab. Save the same rows as `output/<client-slug>/keywords.json`.
 
 ## Columns (master layout — write from row 3, headers in row 2, col B onward)
 `Category | Sub-Category | Keyword (EN) | Search volume | Type | Matched URL on Website`

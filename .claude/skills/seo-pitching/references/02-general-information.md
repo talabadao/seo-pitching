@@ -32,15 +32,15 @@ Find competitors **from the SERP**, not from the model's general knowledge. Meth
 3. **Supplement** with `scripts/dataforseo.mjs competitors <domain>` (domain-level organic competitors) and the
    member's own input. De-dupe, resolve to brand names, and keep the 3–6 most relevant.
 
-> This cloud sandbox blocks DataForSEO + SerpApi, so the first JW Marriott run used web search as a stand-in.
-> On Desktop, use the SERP method above as the real source.
+> A cloud session with a restricted network may block DataForSEO. Then ask the member for the SERP or competitor
+> data, or run this step on Desktop. General web search is not a substitute for who actually ranks.
 
 ## Competitor rows
 List 3–6 real competitors; monthly sessions figure in col C:
 ```
-Competitor | St Marks Randwick      | 796 sessions / month
-           | The Alison Randwick    | 1.2K sessions / month
-           | Pullman Sydney Airport | 4.4K sessions / month
+Competitor | <Competitor A> | 796 sessions / month
+           | <Competitor B> | 1.2K sessions / month
+           | <Competitor C> | 4.4K sessions / month
 ```
 Get sessions/month from `scripts/dataforseo.mjs domain-overview <competitor-domain>` (`organicTrafficEstimate`)
 or a pasted Semrush competitor screenshot (credit Semrush). Format large numbers as `1.2K`, `4.4K`. Leave

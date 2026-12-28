@@ -4,7 +4,7 @@ Two input channels, per the team's decision: **DataForSEO API** (primary, live) 
 screenshots / CSV** (fallback, and for data only Semrush has).
 
 ## DataForSEO (`scripts/dataforseo.mjs`)
-Keys: `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` in `.env`. All commands print JSON; add `--dry-run` to see
+Keys: `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` in your key file (see pitch-setup). All commands print JSON; add `--dry-run` to see
 the request without spending credits, `--raw` for the full envelope.
 
 | Command | Use |
@@ -20,7 +20,7 @@ Always pass the right market: `--location "Australia" --language "English"` (or 
 `--language-code`). Run once per target market when the pitch spans several (AU/NZ/UK/US, or VN).
 
 Cost: DataForSEO charges per call/row — prefer one `ranked-keywords`/`keyword-ideas` pull with a sensible
-`--limit` over many small calls. Cache results in `output/<client>.dfs.json`.
+`--limit` over many small calls. Cache results in `output/<client-slug>/`.
 
 ## Semrush screenshots / CSV (ingest → visualise natively)
 The team often pastes **Semrush screenshots** (organic positions, domain overview, competitor comparison,

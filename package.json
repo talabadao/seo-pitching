@@ -1,0 +1,12 @@
+{
+  "name": "seo-pitching",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SEO/GEO pitching for Claude Code: client brief to Google Sheet, AI visibility snapshot and editable proposal.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "doctor": "node scripts/doctor.mjs"
+  }
+}

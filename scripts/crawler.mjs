@@ -12,28 +12,17 @@
 // Screaming Frog export is available, prefer scripts/sf-import.mjs (parses the CSV) and merge.
 //
 // Usage:
-//   node scripts/crawler.mjs https://www.sydneylodges.com --max 80 [--out tech.json] [--same-host] [--delay 300]
+//   node scripts/crawler.mjs https://www.harbourlodge.com --max 80 [--out tech.json] [--same-host] [--delay 300]
 //
 // Output: JSON { url, pagesCrawled, score, statusLabel, counts:{P1,P2,P3,passed}, issues:[...] }
 
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
+import { ROOT, isMain, parseArgs, writeJson } from "./lib/cli.mjs";
 
-const __dir = dirname(fileURLToPath(import.meta.url));
-const TAXONOMY = JSON.parse(readFileSync(join(__dir, "..", "templates", "screaming-frog", "issue-taxonomy.json"), "utf8"));
+const TAXONOMY = JSON.parse(readFileSync(join(ROOT, "templates", "screaming-frog", "issue-taxonomy.json"), "utf8"));
 const TAX = new Map(TAXONOMY.issues.map((i) => [i.id, i]));
 const UA = "Mozilla/5.0 (compatible; ArtemisPitchBot/1.0; +https://artemisdigital.com)";
-
-function parseArgs(argv) {
-  const f = {}; const pos = [];
-  for (let i = 0; i < argv.length; i++) {
-    const t = argv[i];
-    if (t.startsWith("--")) { const k = t.slice(2); const n = argv[i + 1]; if (n === undefined || n.startsWith("--")) f[k] = true; else { f[k] = n; i++; } }
-    else pos.push(t);
-  }
-  return { f, pos };
-}
 
 async function fetchPage(url, ms = 15000) {
   try {
@@ -124,7 +113,7 @@ function inspect(url, page) {
 }
 
 async function main() {
-  const { f, pos } = parseArgs(process.argv.slice(2));
+  const { flags: f, positional: pos } = parseArgs(process.argv.slice(2));
   const start = pos[0];
   if (!start) { console.error("Usage: node scripts/crawler.mjs <start-url> [--max 80] [--out tech.json] [--delay 300]"); process.exit(1); }
   const startUrl = /^https?:\/\//i.test(start) ? start : `https://${start}`;
@@ -156,12 +145,16 @@ async function main() {
     if (page.status === 0) { issueUrls.set("response-no-response", (issueUrls.get("response-no-response") || new Set()).add(url)); }
     if (/^https:/i.test(url) && /^http:/i.test(page.finalUrl)) issueUrls.set("security-http", (issueUrls.get("security-http") || new Set()).add(url));
 
-    const { findings, links } = inspect(url, page);
+    // An error page's own title and headings say nothing about the site, so only working pages are checked.
+    const { findings, links } = page.ok ? inspect(url, page) : { findings: [], links: [] };
     for (const id of findings) issueUrls.set(id, (issueUrls.get(id) || new Set()).add(url));
     for (const l of links) { if (!seen.has(l) && seen.size < max * 4) { seen.add(l); if (queue.length + pagesCrawled < max) queue.push(l); } }
     if (delay) await new Promise((r) => setTimeout(r, delay));
   }
 
+  if (issueUrls.get("response-no-response")?.size === pagesCrawled) {
+    throw new Error(`${origin} didn't answer, so there is nothing to audit. If this is a cloud session, client sites are blocked here: run it on Desktop or import a Screaming Frog export.`);
+  }
   if (brokenInternal.size) issueUrls.set("response-4xx", brokenInternal);
 
   // site-level findings apply to the domain (count = 1 "URL")
@@ -196,13 +189,12 @@ async function main() {
   const statusLabel = score < 60 ? "Action Required" : score < 80 ? "Needs Work" : "Search & AI Ready";
 
   const result = {
-    url: origin, crawledAt: new Date().toISOString(), pagesCrawled,
+    source: `Site crawl of ${pagesCrawled} pages`, url: origin, crawledAt: new Date().toISOString(), pagesCrawled,
     robotsTxt: robotsStatus >= 200 && robotsStatus < 400, sitemapXml: sitemapStatus >= 200 && sitemapStatus < 400, llmsTxt: llmsStatus >= 200 && llmsStatus < 400,
     score, statusLabel, counts, issueCount: rows.length, issues: rows,
   };
-  const json = JSON.stringify(result, null, 2);
-  if (f.out && typeof f.out === "string") { const { writeFileSync } = await import("node:fs"); writeFileSync(f.out, json); console.error(`Wrote ${f.out}: ${pagesCrawled} pages, ${rows.length} issue types, score ${score}`); }
-  else console.log(json);
+  if (typeof f.out === "string") { writeJson(f.out, result); console.error(`Wrote ${f.out}: ${pagesCrawled} pages, ${rows.length} issue types, score ${score}`); }
+  else console.log(JSON.stringify(result, null, 2));
 }
 
-main().catch((e) => { console.error("ERROR:", e.message); process.exit(1); });
+if (isMain(import.meta.url)) main().catch((e) => { console.error("ERROR:", e.message); process.exit(1); });

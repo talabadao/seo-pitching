@@ -16,6 +16,8 @@
 // Output (default): a human table for the Sheet, plus the 12 month organic/aiSearch values.
 // Output (--json):  the full TrafficForecast object matching proposal-data.schema.json#/properties/forecast.
 
+import { fail, isMain, parseArgs, writeJson } from "./lib/cli.mjs";
+
 /** Fraction of the M1→M12 organic delta reached at each month (M1=0 … M12=1). */
 const ORGANIC_RAMP = [0, 0.0264, 0.0791, 0.1607, 0.2686, 0.3845, 0.5324, 0.6603, 0.7602, 0.8601, 0.9361, 1];
 /** Fraction of the M12 AI-Search target reached at each month (AI capture starts ~0 and compounds later). */
@@ -98,23 +100,11 @@ export function forecastCumulative(forecast) {
 // CLI
 // ---------------------------------------------------------------------------
 
-function parseArgs(argv) {
-  const a = {};
-  for (let i = 0; i < argv.length; i++) {
-    const k = argv[i];
-    if (!k.startsWith("--")) continue;
-    const key = k.slice(2);
-    const next = argv[i + 1];
-    if (next === undefined || next.startsWith("--")) { a[key] = true; } else { a[key] = next; i++; }
-  }
-  return a;
-}
-
 function selfTest() {
-  // Reference invariant for the NEW deterministic model (forecast.ts, used by the ai-brand-mention PDF):
-  // Trek Indonesia (baseline 9/mo, addressable 17,950, defaults 66% coverage × 5.0% blended CTR)
+  // Reference invariant shared with forecast.ts in ai-brand-mention, so both editions forecast the same:
+  // baseline 9/mo, addressable 17,950, defaults 66% coverage × 5.0% blended CTR
   //   → M12 organic = round(17950 × 0.66 × 0.05) = 592.
-  // NOTE: the LEGACY Trek/TRIBE Google Sheets instead reached ~1,266 via a different method
+  // NOTE: older Google Sheets instead reached ~1,266 for this case via a different method
   // (Total Volume × single CTR, then a 12-month shape driven by a competitor's seasonality curve ×
   // declining growth multipliers). See references/05-performance-forecast.md — the two models are
   // reconciled there, and the Sheet template decision (which to use / hybrid) is flagged for Phase 2.
@@ -122,19 +112,23 @@ function selfTest() {
   const expected = [9, 24, 55, 103, 166, 233, 319, 394, 452, 510, 555, 592];
   const got = f.months.map((m) => m.organic);
   const ok = got.every((v, i) => v === expected[i]);
-  console.log(`[self-test] Trek Indonesia M12 organic = ${got[11]} (expected 592) → ${ok ? "PASS" : "FAIL"}`);
+  console.log(`[self-test] M12 organic = ${got[11]} (expected 592) → ${ok ? "PASS" : "FAIL"}`);
   console.log(`[self-test] 12-month organic ramp: ${got.join(", ")}`);
   console.log(`[self-test] M12 AI-Search = ${f.months[11].aiSearch} (33.3% of organic); M12 enquiries = ${f.commercialImpact.month12Enquiries}`);
   if (!ok) process.exit(1);
 }
 
 function main() {
-  const a = parseArgs(process.argv.slice(2));
+  const { flags: a } = parseArgs(process.argv.slice(2));
   if (a["self-test"]) return selfTest();
-  if (a.baseline === undefined && a.addressable === undefined) {
-    console.error("Usage: node scripts/forecast.mjs --baseline <n> --addressable <n> [--coverage 66] [--ctr 5.0] [--ai-share 33.3] [--cvr 2.5] [--baseline-ai 0] [--json]");
+  if (a.baseline === undefined || a.addressable === undefined) {
+    console.error("Usage: node scripts/forecast.mjs --baseline <n> --addressable <n> [--coverage 66] [--ctr 5.0] [--ai-share 33.3] [--cvr 2.5] [--baseline-ai 0] [--json] [--out forecast.json]");
+    console.error("Both --baseline and --addressable must be measured figures; without them there is nothing to forecast from.");
     console.error("       node scripts/forecast.mjs --self-test");
     process.exit(1);
+  }
+  for (const [k, v] of Object.entries(a)) {
+    if (k !== "json" && k !== "out" && !(Number(v) >= 0)) fail(`--${k} must be a number, got "${v}". Write 1200, not 1,200 or 1.2K.`);
   }
   const forecast = buildForecast({
     baselineOrganic: Number(a.baseline || 0),
@@ -145,6 +139,7 @@ function main() {
     aiShareOfSeoPct: a["ai-share"] !== undefined ? Number(a["ai-share"]) : undefined,
     enquiryConversionRatePct: a.cvr !== undefined ? Number(a.cvr) : undefined,
   });
+  if (typeof a.out === "string") { writeJson(a.out, forecast); console.error(`Wrote ${a.out}`); }
   if (a.json) { console.log(JSON.stringify(forecast, null, 2)); return; }
 
   const cum = forecastCumulative(forecast);
@@ -160,4 +155,4 @@ function main() {
 }
 
 // Run as CLI only when invoked directly.
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (isMain(import.meta.url)) main();

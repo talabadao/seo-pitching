@@ -1,0 +1,98 @@
+{
+  "baselineMonthly": 40,
+  "assumptions": {
+    "addressableVolume": 5900,
+    "targetTop10CoveragePct": 66,
+    "blendedCtrPct": 5,
+    "aiCaptureNote": "Conservative incremental referral & citation capture over the SEO baseline by M12 as AI visibility rises across ChatGPT and Google AI Overview.",
+    "ctrTiers": [
+      {
+        "position": "Top 1–3",
+        "ctr": "11.0% – 18.0%",
+        "role": "Upside potential (Year 2)"
+      },
+      {
+        "position": "Position 4–5",
+        "ctr": "6.5%",
+        "role": "Core P1 topic hubs"
+      },
+      {
+        "position": "Position 6–10",
+        "ctr": "3.2%",
+        "role": "Secondary & long-tail routes"
+      },
+      {
+        "position": "Blended Forecast CTR",
+        "ctr": "5.0%",
+        "role": "Applied conservatively to 66% volume"
+      }
+    ]
+  },
+  "months": [
+    {
+      "label": "M1",
+      "organic": 40,
+      "aiSearch": 0
+    },
+    {
+      "label": "M2",
+      "organic": 44,
+      "aiSearch": 2
+    },
+    {
+      "label": "M3",
+      "organic": 52,
+      "aiSearch": 5
+    },
+    {
+      "label": "M4",
+      "organic": 65,
+      "aiSearch": 10
+    },
+    {
+      "label": "M5",
+      "organic": 82,
+      "aiSearch": 16
+    },
+    {
+      "label": "M6",
+      "organic": 100,
+      "aiSearch": 23
+    },
+    {
+      "label": "M7",
+      "organic": 123,
+      "aiSearch": 32
+    },
+    {
+      "label": "M8",
+      "organic": 142,
+      "aiSearch": 40
+    },
+    {
+      "label": "M9",
+      "organic": 158,
+      "aiSearch": 48
+    },
+    {
+      "label": "M10",
+      "organic": 173,
+      "aiSearch": 54
+    },
+    {
+      "label": "M11",
+      "organic": 185,
+      "aiSearch": 60
+    },
+    {
+      "label": "M12",
+      "organic": 195,
+      "aiSearch": 65
+    }
+  ],
+  "commercialImpact": {
+    "enquiryConversionRatePct": 2.5,
+    "month12Enquiries": 7,
+    "notes": "Model excludes paid advertising, brand PR spikes and peak seasonality to keep projections conservative and defensible."
+  }
+}

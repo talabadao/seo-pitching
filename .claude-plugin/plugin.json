@@ -1,0 +1,9 @@
+{
+  "name": "seo-pitching",
+  "version": "1.0.0",
+  "description": "SEO/GEO pitching: from a client brief to a Google Sheet pitch, an AI visibility (GEO) snapshot and an editable proposal.",
+  "author": { "name": "Artemis Digital", "url": "https://artemisdigital.com" },
+  "homepage": "https://github.com/talabadao/seo-pitching",
+  "repository": "https://github.com/talabadao/seo-pitching",
+  "skills": ["./.claude/skills/"]
+}

@@ -1,0 +1,13 @@
+{
+  "client": "Harbour Lodge (example)",
+  "website": "https://harbourlodge.example",
+  "domain": "harbourlodge.example",
+  "industry": "Hotel & lodge accommodation",
+  "positioning": "Affordable lodge near the harbour",
+  "location": "Sydney, Australia",
+  "targetMarkets": ["Australia"],
+  "targetLanguages": ["English"],
+  "targetCustomers": ["Families", "Hospital visitors", "Business travellers"],
+  "competitors": [{ "name": "Example Inn", "domain": "example-inn.example", "sessionsPerMonth": null }],
+  "market": { "country": "au", "language": "en" }
+}
