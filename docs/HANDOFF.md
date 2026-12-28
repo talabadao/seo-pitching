@@ -67,6 +67,11 @@ The original template (inherited from Sydney Lodges) was functional but cluttere
   competitors, ranked-keywords, search-volume, domain-overview), ingest the Semrush keyword export, run
   `geo-snapshot.mjs`, run `crawler.mjs`, run `forecast.mjs`; fill the sheet; confirm every write landed.
 - Tighten SKILL.md + references from what actually happens in the real run.
+- `issue-taxonomy.json` is now **comprehensive** (~161 issues across all 23 SF tabs — Response Codes,
+  Security, URL, Titles, Meta, H1/H2, Content, Images, Canonicals, Directives, Pagination, Hreflang, AMP,
+  Structured Data, Sitemaps, Links, JavaScript, Validation, PageSpeed, Accessibility, Mobile). These were
+  **curated from Screaming Frog knowledge** (not scraped); reconcile exact names/priorities/wording against a
+  real SF export via `--update-taxonomy`.
 - `scripts/sf-import.mjs` is built — on Desktop, run SF on a client, export the Issues report, and
   `node scripts/sf-import.mjs <export.csv> --out output/tech.json --update-taxonomy` to produce the Technical
   rows and grow `issue-taxonomy.json` toward SF's full ~300-issue set. We do **not** scrape screamingfrog.co.uk
