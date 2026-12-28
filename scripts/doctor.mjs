@@ -9,7 +9,7 @@
 
 import { chmodSync, copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { ENV_FILES, ROOT, USER_ENV, isMain, loadEnv, parseArgs } from "./lib/cli.mjs";
+import { ENV_FILES, ROOT, SHARED_ENV, USER_ENV, isMain, loadEnv, parseArgs } from "./lib/cli.mjs";
 
 const SERVICES = [
   {
@@ -67,7 +67,9 @@ async function main() {
     chmodSync(USER_ENV, 0o600);
     console.log(`Created your key file: ${USER_ENV}\nOpen it, paste your keys after the = signs, save, and run this check again.\n`);
   }
-  const files = loadEnv();
+  const files = loadEnv(ENV_FILES);
+  const ownPageSpeed = Boolean(process.env.PAGESPEED_API_KEY);
+  loadEnv([SHARED_ENV]);
   const major = Number(process.versions.node.split(".")[0]);
   console.log(`${major >= 18 ? "OK      " : "PROBLEM "} Node ${process.versions.node}${major >= 18 ? "" : ": version 18 or newer is needed, from https://nodejs.org"}`);
   console.log(files.length ? `OK       Keys read from ${files.join(" and ")}` : `MISSING  No key file. Run: node "${join(ROOT, "scripts", "doctor.mjs")}" --init`);
@@ -92,7 +94,7 @@ async function main() {
     ready++;
   }
   // Optional, so it isn't counted as missing. Testing it would mean measuring a page, which takes a minute.
-  console.log(process.env.PAGESPEED_API_KEY ? "OK       PageSpeed: key set, the site audit measures loading speed" : "OPTIONAL PageSpeed: a free PAGESPEED_API_KEY adds loading speed to the site audit. Get it at https://developers.google.com/speed/docs/insights/v5/get-started");
+  console.log(process.env.PAGESPEED_API_KEY ? `OK       PageSpeed: ${ownPageSpeed ? "your own key" : "the shared key"}, the site audit measures loading speed` : "OPTIONAL PageSpeed: a free PAGESPEED_API_KEY adds loading speed to the site audit. Get it at https://developers.google.com/speed/docs/insights/v5/get-started");
   console.log("OK       Site audit, forecast, Screaming Frog import and report file: no key needed");
   if (major < 18 || !ready) process.exitCode = 1;
 }

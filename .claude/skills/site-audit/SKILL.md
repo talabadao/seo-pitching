@@ -21,7 +21,7 @@ It takes up to a few minutes, so run it in the background. It writes `report.md`
 More issues are covered with:
 - `--browser 12`: opens 12 pages in a real browser for JavaScript and layout. Needs Playwright.
 - axe-core (`npm i --no-save axe-core`, with `--browser`): every accessibility rule.
-- `PAGESPEED_API_KEY` in the key file, free from Google: loading speed. The pitch-setup skill shows where that file is.
+- Loading speed is measured with a shared Google key. If Google says its daily limit is used up, the person can add their own free `PAGESPEED_API_KEY`; the pitch-setup skill shows where.
 
 Go on without them if they aren't there, and say what wasn't checked. **Never fill in a speed or a count yourself.**
 

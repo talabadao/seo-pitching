@@ -9,4 +9,6 @@
 import { loadEnv } from "./lib/cli.mjs";
 
 loadEnv();
+// Google can't open a site that runs on this computer, so there is no speed to ask for.
+if (process.argv.slice(2).some((a) => /^(https?:\/\/)?(localhost|127\.0\.0\.1|\[::1\])([:/]|$)/i.test(a))) delete process.env.PAGESPEED_API_KEY;
 await import("./lib/site-audit-engine.mjs");

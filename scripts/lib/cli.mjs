@@ -14,8 +14,11 @@ export const USER_ENV = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".co
 /** Key files, strongest first. A variable already set in the shell beats all of them. */
 export const ENV_FILES = [resolve(".env"), USER_ENV, join(ROOT, ".env")];
 
+/** Free keys that come with the tool, used when nobody set their own. */
+export const SHARED_ENV = join(ROOT, "config", "shared.env");
+
 /** Load keys from the .env files into process.env. Returns the files that were read. */
-export function loadEnv(files = ENV_FILES) {
+export function loadEnv(files = [...ENV_FILES, SHARED_ENV]) {
   const read = [];
   for (const file of [...new Set(files)]) {
     if (!existsSync(file)) continue;

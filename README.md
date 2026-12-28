@@ -41,7 +41,7 @@ A pitch pauses once: Claude gives you seed keywords, you run them in Semrush and
 | `OPENAI_API_KEY` | GEO snapshot (ChatGPT) |
 | `SERPAPI_KEY` | GEO snapshot (Google AI Overview) |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Competitors, rankings and search volumes |
-| `PAGESPEED_API_KEY` | Loading speed in the site audit. Optional and free from Google |
+| `PAGESPEED_API_KEY` | Loading speed in the site audit. A shared key is included; your own, free from Google, replaces it |
 
 Each person uses their own. For the Google Sheet, turn on the Google Drive and Google Sheets connectors in Claude.
 Asana is optional. The site crawler and most keys need an open network, so use Claude Code on your own computer; a
@@ -63,6 +63,7 @@ and every number names its source. The forecast is a fixed formula, the same one
 
 ## For whoever maintains this
 
+- `config/shared.env`: the free PageSpeed key everyone shares. The repo is public, so never put a paid key there.
 - `config/team.json`: the Sheet template, Asana project and web app address. Change these to use it with another team.
 - `npm test` runs the checks. No keys or network needed.
 - `docs/architecture.md` explains how the parts fit; `docs/roadmap.md` lists what is next.

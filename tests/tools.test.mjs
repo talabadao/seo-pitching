@@ -36,6 +36,7 @@ test("the setup check creates a private key file and never prints a key", () => 
   assert.equal(second.code, 0, second.out);
   assert.match(second.out, /OK {7}OpenAI/);
   assert.match(second.out, /MISSING {2}SerpApi/);
+  assert.match(second.out, /OK {7}PageSpeed: the shared key/);
   assert.ok(!second.out.includes("sk-very-secret"));
 });
 
@@ -101,4 +102,12 @@ test("every issue in the library is explained: when it counts, an example and st
   const entries = library.split(/^### /m).slice(1);
   assert.equal(entries.length, 328);
   for (const e of entries) assert.ok(e.includes("**When:**") && e.includes("```") && /^1\. /m.test(e), e.split("\n")[0]);
+});
+
+test("the shared key file only holds the free PageSpeed key, and a person's own key wins", () => {
+  const keys = [...readFileSync(join(ROOT, "config", "shared.env"), "utf8").matchAll(/^([A-Z_]+)=\S/gm)].map((m) => m[1]);
+  assert.deepEqual(keys, ["PAGESPEED_API_KEY"], "the repo is public: no other key belongs here");
+  const { cwd } = run("doctor.mjs", ["--init"]);
+  writeFileSync(join(cwd, "config", "seo-pitching", ".env"), "PAGESPEED_API_KEY=mine\n");
+  assert.match(run("doctor.mjs", [], { cwd }).out, /OK {7}PageSpeed: your own key/);
 });

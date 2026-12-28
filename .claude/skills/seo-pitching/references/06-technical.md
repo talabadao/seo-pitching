@@ -31,7 +31,7 @@ node scripts/site-audit.mjs https://www.<client-site> --max 200 --browser 12 --o
 node scripts/sf-import.mjs output/<client-slug>/audit/issues.csv --out output/<client-slug>/tech.json
 ```
 The first command reads the site and checks it against the whole issue library: 212 issues from the HTML alone, more with
-`--browser` (needs Playwright), axe-core (`npm i --no-save axe-core`) and `PAGESPEED_API_KEY` (free). It writes
+`--browser` (needs Playwright), axe-core (`npm i --no-save axe-core`) and the PageSpeed key that comes with the tool. It writes
 `audit.json` with up to 100 addresses per issue, `issues.csv` with Screaming Frog's columns, and `report.md`, which also
 lists what wasn't checked. The second command turns that into `tech.json`. The score in `audit.json` is the script's own:
 don't call it Google's or Screaming Frog's.
