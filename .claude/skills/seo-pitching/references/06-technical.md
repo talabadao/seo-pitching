@@ -25,15 +25,20 @@ Overview → CHALLENGES → Technical bullets.
 
 ## Two ways to get the data
 
-### A. Desktop crawler (open network)
+### A. Our own audit
 ```bash
-node scripts/crawler.mjs https://www.<client-site> --max 80 --out output/<client-slug>/tech.json
+node scripts/site-audit.mjs https://www.<client-site> --max 200 --browser 12 --out output/<client-slug>/audit
+node scripts/sf-import.mjs output/<client-slug>/audit/issues.csv --out output/<client-slug>/tech.json
 ```
-Returns `{ pagesCrawled, score, statusLabel, counts:{P1,P2,P3}, issues:[...] }` already in tab shape
-(`issueName`, `issueType`, `issuePriority`, `urls`, `pctOfTotal`, `impact`, `description`, `howToFix`,
-`sampleUrls`). Covers on-page + indexability checks (titles, meta, H1/H2, canonicals, directives, viewport,
-structured data, images alt, mixed content, low content, robots/sitemap/llms, 4xx/5xx). **Not** a full
-Screaming Frog (no JS rendering, no Core Web Vitals, no full link graph) — note that on the tab.
+The first command reads the site and checks it against the whole issue library: 212 issues from the HTML alone, more with
+`--browser` (needs Playwright), axe-core (`npm i --no-save axe-core`) and `PAGESPEED_API_KEY` (free). It writes
+`audit.json` with up to 100 addresses per issue, `issues.csv` with Screaming Frog's columns, and `report.md`, which also
+lists what wasn't checked. The second command turns that into `tech.json`. The score in `audit.json` is the script's own:
+don't call it Google's or Screaming Frog's.
+
+It keeps to robots.txt and stops when a site turns crawlers away; then use B. For one hotel of a chain, give the hotel's
+own address: only the pages belonging to it are read. In a cloud session the client's site has to be in the environment's network
+access. `scripts/crawler.mjs` is the earlier, smaller crawler.
 
 ### B. Screaming Frog export (most reliable, full coverage)
 When the member runs Screaming Frog and pastes/exports the **Issues** report (CSV), parse it and map each
@@ -49,24 +54,23 @@ node scripts/sf-import.mjs <issues_export.csv> --out output/<client-slug>/tech.j
 It reads SF's columns (`Issue Name, Issue Type, Issue Priority, URLs, % of Total, Description, How To Fix`),
 maps each to its taxonomy `id` + SEO/GEO `impact`, sorts by priority, and (with `--update-taxonomy`) adds any
 issue SF reports that isn't in the taxonomy yet (flagged `review:true` so you can set its impact). This is how
-the taxonomy grows to full coverage over time — from real SF exports, not guesses.
+issues that Screaming Frog adds later get in.
 
-### Why we don't scrape screamingfrog.co.uk
-The SF website is behind a bot wall (Cloudflare); bypassing it to scrape the ~300 documented issues is
-off-limits, and unnecessary. **Screaming Frog's own export is the authoritative, always-current source** — it
-already carries the exact Issue Name/Type/Priority/Description/How-To-Fix for every issue found on the crawl.
-So `issue-taxonomy.json` is a curated **starter** (the common + crawler-detectable issues); it fills out to
-SF's complete set as real exports are imported with `--update-taxonomy`. (The committed crawler in
-`scripts/crawler.mjs` only detects the on-page/indexability subset; SF covers the rest.)
+### Where the issue list comes from
+`issue-taxonomy.json` has all 324 issues of the public Screaming Frog library, read on 28 Dec 2026 as the site's robots.txt
+allows. Names, types and priorities match its exports; the explanations are our own, because theirs are copyrighted. An
+export of a real crawl still wins over our counts: it reads the whole site.
 
 ## Feed the Overview tab
 From the audit, push the top 2–3 **P1/High** issues into Overview → CHALLENGES → Technical (each with
 Source `Screaming Frog` or `Data`), and the health **score** + P1/P2/P3 counts into the narrative.
 
 ## Taxonomy
-`templates/screaming-frog/issue-taxonomy.json` holds ~50 issues across 20 categories (Response Codes,
-Security, URL, Page Titles, Meta Description, H1/H2, Content, Images, Canonicals, Directives, Pagination,
-Hreflang, Structured Data, Sitemaps, Links, JavaScript, PageSpeed, Accessibility, Mobile) with
+`templates/screaming-frog/issue-taxonomy.json` holds the 324 library issues in 24 groups, and 53 names of our own
+(`own: true`), with
 `issueType`, `priority`, `impact`, `description`, `howToFix`. Add new issues there (keep ids stable) rather
 than inventing names inline — this keeps every client's Technical tab consistent. Source of truth for names:
 https://www.screamingfrog.co.uk/seo-spider/issues/
+
+`templates/screaming-frog/issue-library.md` explains each issue in full: why it matters, when it counts, an example, the
+steps to fix it and further reading. Search it for the issue's id when you write the finding for a client.

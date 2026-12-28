@@ -1,6 +1,6 @@
 {
   "name": "seo-pitching",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "SEO/GEO pitching for Claude Code: client brief to Google Sheet, AI visibility snapshot and editable proposal.",

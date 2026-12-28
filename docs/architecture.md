@@ -4,7 +4,7 @@
 brief ─► research + SERPs ─► seed keywords ─► (person runs Semrush) ─► keywords.json ─┐
                                                                                      ├─► Google Sheet (5 tabs)
 forecast.mjs ─► forecast.json     geo-snapshot.mjs ─► geo.json                         │
-crawler.mjs / sf-import.mjs ─► tech.json     traffic.json   rankings.json ─────────────┴─► proposal-data.mjs
+site-audit.mjs ─► sf-import.mjs ─► tech.json  traffic.json   rankings.json ─────────────┴─► proposal-data.mjs
                                                                                               │
                                                              web Studio ◄── proposal-data.json
 ```

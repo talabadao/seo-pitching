@@ -43,7 +43,7 @@ No measured baseline or volumes means no forecast.
 
 **8. GEO snapshot** → `geo.json`. Use the geo-snapshot skill. How it goes on the Overview tab: `references/geo-snapshot.md`.
 
-**9. Technical tab** → `tech.json`: `scripts/sf-import.mjs <export.csv> --out …`, or `scripts/crawler.mjs https://<site> --max 80 --out …` without an export. `references/06-technical.md`
+**9. Technical tab** → `tech.json`: `scripts/sf-import.mjs <export.csv> --out …`, or without an export `scripts/site-audit.mjs https://<site> --browser 12 --out …/audit`, then `sf-import.mjs` on its `issues.csv`. `references/06-technical.md`
 
 **10. Google Sheet.** Copy the master template, fill it and read a sample of each tab back to check it landed. `references/sheet-build.md`
 
