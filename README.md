@@ -21,7 +21,7 @@ Then type `/seo-pitching:pitch-setup`. It creates your key file, tells you which
 You need [Node.js](https://nodejs.org) 18 or newer. There is nothing else to install.
 
 **Prefer to clone it?** Clone the repo and open Claude Code in it. The same skills are there, as `/pitch-setup`,
-`/geo-snapshot` and `/seo-pitching`. Use one way or the other, or every skill shows up twice.
+`/geo-snapshot`, `/site-audit` and `/seo-pitching`. Use one way or the other, or every skill shows up twice.
 
 ## Use
 
@@ -29,6 +29,7 @@ You need [Node.js](https://nodejs.org) 18 or newer. There is nothing else to ins
 | --- | --- |
 | "Run a pitch for Harbour Lodge, harbourlodge.com, Australia" or paste an Asana task | A 5-tab Google Sheet, a GEO snapshot and an editable proposal |
 | "GEO snapshot for Harbour Lodge in Sydney" | How often ChatGPT and Google AI name the brand, against its competitors |
+| "Audit harbourlodge.com" | What is wrong with the website, on which pages, why it matters and how to fix it |
 | "Forecast organic traffic from 40 visits a month and 5,900 searches" | A 12-month organic and AI traffic forecast |
 
 A pitch pauses once: Claude gives you seed keywords, you run them in Semrush and send back the export.
@@ -40,6 +41,7 @@ A pitch pauses once: Claude gives you seed keywords, you run them in Semrush and
 | `OPENAI_API_KEY` | GEO snapshot (ChatGPT) |
 | `SERPAPI_KEY` | GEO snapshot (Google AI Overview) |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Competitors, rankings and search volumes |
+| `PAGESPEED_API_KEY` | Loading speed in the site audit. Optional and free from Google |
 
 Each person uses their own. For the Google Sheet, turn on the Google Drive and Google Sheets connectors in Claude.
 Asana is optional. The site crawler and most keys need an open network, so use Claude Code on your own computer; a

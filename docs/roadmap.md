@@ -14,6 +14,7 @@
 - [ ] Roll a chain's properties up to the parent brand.
 
 ## Data
-- [ ] Grow `issue-taxonomy.json` from real Screaming Frog exports (`sf-import.mjs --update-taxonomy`). Don't scrape
-      screamingfrog.co.uk: it is protected against bots, and the export already has everything.
+- [x] The whole Screaming Frog issue library is in `issue-taxonomy.json`. Its pages were read once, on 28 Dec 2026, as
+      robots.txt allows and without getting around any bot protection. New issues arrive with real exports
+      (`sf-import.mjs --update-taxonomy`).
 - [ ] Build `rankings.json` straight from DataForSEO SERPs.

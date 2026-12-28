@@ -91,7 +91,9 @@ async function main() {
     }
     ready++;
   }
-  console.log("OK       Forecast, Screaming Frog import and report file: no key needed");
+  // Optional, so it isn't counted as missing. Testing it would mean measuring a page, which takes a minute.
+  console.log(process.env.PAGESPEED_API_KEY ? "OK       PageSpeed: key set, the site audit measures loading speed" : "OPTIONAL PageSpeed: a free PAGESPEED_API_KEY adds loading speed to the site audit. Get it at https://developers.google.com/speed/docs/insights/v5/get-started");
+  console.log("OK       Site audit, forecast, Screaming Frog import and report file: no key needed");
   if (major < 18 || !ready) process.exitCode = 1;
 }
 
