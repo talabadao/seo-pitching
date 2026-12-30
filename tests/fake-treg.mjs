@@ -8,7 +8,7 @@ const month = (etv) => [{ year: 2026, month: 11, etv: etv - 100, count: 9 }, { y
 
 function answer(id, body) {
   const task = Array.isArray(body) ? body[0] : body;
-  if (id.includes("domain_rank_overview")) return dfs({ items: [{ location_code: 2360, language_code: "id", metrics: { organic: { etv: 1000.4, count: 50, pos_1: 3, pos_2_3: 4, pos_4_10: 5 } } }] });
+  if (id.includes("domain_rank_overview")) return dfs({ items: [{ location_code: 2360, language_code: "id", metrics: { organic: { ...(task.target === "rival.com" ? { etv: 7000, count: 70 } : { etv: 1000.4, count: 50 }), pos_1: 3, pos_2_3: 4, pos_4_10: 5 } } }] });
   if (id.includes("ranked_keywords")) return dfs({ metrics: { organic: { etv: 300, count: 3 } }, items: [["sentra manado", 4400, 1, "/hotels/sentra", 200], ["hotel cirebon", 9900, 7, "/hotels/cirebon", 60]].map(([k, v, rank_group, relative_url, etv]) => ({ keyword_data: info(k, v), ranked_serp_element: { serp_item: { rank_group, relative_url, etv } } })) });
   if (id.includes("keyword_overview")) return dfs({ items: task.keywords.filter((k) => VOLUME[k]).map((k) => info(k, VOLUME[k])) });
   if (id.includes("historical_bulk")) return dfs({ items: [{ target: "lake-hotel.com", metrics: { organic: month(900) } }, { target: "rival.com", metrics: { organic: month(5000) } }] });

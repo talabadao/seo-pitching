@@ -42,7 +42,7 @@ Competitor | <Competitor A> | 796 sessions / month
            | <Competitor B> | 1.2K sessions / month
            | <Competitor C> | 4.4K sessions / month
 ```
-Get sessions/month from `history.json` (latest month), `scripts/dataforseo.mjs domain-overview <competitor-domain>` (`organicTrafficEstimate`)
+Get sessions/month from `traffic.json` (`competitors`), `scripts/dataforseo.mjs domain-overview <competitor-domain>` (`organicTrafficEstimate`)
 or a pasted Semrush competitor screenshot (credit Semrush). Format large numbers as `1.2K`, `4.4K`. Leave
 blank if no data source (don't invent).
 

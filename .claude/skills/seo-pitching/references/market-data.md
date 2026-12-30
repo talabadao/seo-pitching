@@ -20,7 +20,8 @@ Run the script after each round. `--dry-run` shows the price first, `--max-cost`
    that page exists on the site (check the sitemap). No page is a finding: say so in the challenges.
 
 ## What it costs
-Overview of all countries $0.02, ranked keywords $0.04 a market, volumes $0.01 to $0.03, twelve months of six sites $0.13.
+Overview of all countries $0.02, ranked keywords $0.04 a market, volumes $0.01 to $0.03, twelve months of six sites
+$0.13, today's total of each competitor $0.01.
 A pitch for one market comes to about $0.25 to $0.50. `"split": false` on an extra market gives its totals for nothing.
 
 ## Read it with care
@@ -28,7 +29,8 @@ A pitch for one market comes to about $0.25 to $0.50. `"split": false` on an ext
 - Two languages of one country share many searches. Don't add them up.
 - In smaller markets the database is thinner, and a small site can come back with little. Say so instead of filling in.
 - `position` is today's Google result where it was looked up, otherwise the last one DataForSEO saw.
-- The latest month can still change. Compare it with the same source, never with the total in `traffic.json`.
+- `history.json` shows direction, not size: its last month comes from another moment than the totals in `traffic.json`, and
+  the two can differ a lot. Compare sites with `traffic.json` (`competitors`), and months with `history.json`.
 
 ## With treg's connector instead of a token
 `--calls` prints each question as a ready call. Tell them the price, make the calls, and save every answer in the file it

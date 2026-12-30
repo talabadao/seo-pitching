@@ -54,10 +54,11 @@ test("market data: collects everything once, free calls first, and every figure 
     const asked = await calls();
     assert.ok(asked.some((c) => c.startsWith("cloro.google.serp.organic:free")));
     assert.ok(asked.some((c) => c.startsWith("serpstat.web.backlinks.summary max=0.01")), "paid for once the free ones are used up");
-    assert.match(r.out, /Spent \$0\.0850 of \$1\.00/);
+    assert.match(r.out, /Spent \$0\.11 of \$1\.00/);
 
     const traffic = read(dir, "traffic.json");
     assert.deepEqual([traffic.totalMonthly, traffic.nonBrandMonthly, traffic.keywordsRanked, traffic.keywordsTop10], [1000, 100, 50, 12], "300 without the brand, less 200 for its own Sentra hotel");
+    assert.deepEqual(traffic.competitors, [{ name: "Rival", domain: "rival.com", totalMonthly: 7000, keywordsRanked: 70, keywordsTop10: 12 }], "measured the same way as the client, not taken from the history");
     const { rows } = read(dir, "rankings.json");
     assert.deepEqual(rows.map((x) => [x.keyword, x.volume, x.ranks]), [["hotel surabaya", 22200, { "lake-hotel.com": null, "rival.com": 4 }], ["hotel cirebon", 9900, { "lake-hotel.com": 6, "rival.com": 4 }]]);
     const { keywords } = read(dir, "keywords.json");
@@ -121,7 +122,8 @@ test("the pitch workbook holds the measured figures, and tabs the web app can re
     const files = unzip(readFileSync(join(dir, "pitch.xlsx")));
     const names = [...files["xl/workbook.xml"].matchAll(/<sheet name="([^"]+)"/g)].map((m) => m[1]);
     const tab = (name) => files[`xl/worksheets/sheet${names.indexOf(name) + 1}.xml`];
-    assert.match(tab("Data - Traffic"), /Non-brand Traffic[\s\S]*lake-hotel\.com[\s\S]*<v>1000<\/v>[\s\S]*<v>100<\/v>/);
+    assert.match(tab("Data - Traffic"), /Non-brand Traffic[\s\S]*lake-hotel\.com[\s\S]*<v>1000<\/v>[\s\S]*<v>100<\/v>[\s\S]*rival\.com[\s\S]*<v>7000<\/v>/);
+    assert.match(tab("Data - Traffic"), /Source[\s\S]*DataForSEO estimate/);
     assert.match(tab("Data - Rankings"), /rival\.com[\s\S]*hotel surabaya[\s\S]*<v>22200<\/v>/);
     assert.match(tab("Keywords"), /No page yet/);
     assert.match(tab("Performance Forecast"), /<f>E5\+G5-\$E\$5<\/f>/);

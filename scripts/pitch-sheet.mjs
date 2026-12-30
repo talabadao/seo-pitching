@@ -27,6 +27,8 @@ const PRIORITY = { P0: "F5CCCC", P1: "FFE6B3", P2: "E6E8ED" };
 
 const band = (text, width, before = 0) => [...Array(before).fill(null), { v: text, s: BAND }, ...Array(width - 1).fill({ v: "", s: BAND })];
 const cell = (v, s = TEXT) => ({ v: v ?? "", s });
+/** What the source line needs; the rest of it is explained in the Sources tab. */
+const firstSentence = (s) => s.split(/\. (?=[A-Z])/)[0];
 const short = (n) => (n === null || n === undefined ? "" : n < 1000 ? String(n) : n < 1e6 ? `${(n / 1000).toFixed(n < 99_950 ? 1 : 0)}K` : `${(n / 1e6).toFixed(1)}M`);
 
 const KPIS = [
@@ -36,18 +38,18 @@ const KPIS = [
   ["4. Leads", "Enquiries and bookings (key events)"],
 ];
 
-function generalInformation({ brief, history }) {
-  const latest = (domain) => history?.sites.find((s) => s.domain === domain)?.visits.at(-1);
+function generalInformation({ brief, traffic }) {
   const list = (items) => (items ?? []).map((x) => `- ${x}`).join("\n");
   const label = (v) => cell(v, { ...HEAD, valign: "top" });
-  const rivals = history ? history.sites.slice(1).map((s) => ({ name: s.name, visits: latest(s.domain) })) : (brief.competitors ?? []).map((c) => ({ name: c.name, visits: c.sessionsPerMonth ?? null }));
+  const measured = [...(traffic?.competitors ?? [])].sort((a, b) => b.totalMonthly - a.totalMonthly);
+  const rivals = measured.length ? measured.map((s) => ({ name: s.name, visits: s.totalMonthly })) : (brief.competitors ?? []).map((c) => ({ name: c.name, visits: c.sessionsPerMonth ?? null }));
   const facts = [["Client", brief.client], ["Website", brief.website ?? brief.domain], ["Industry", brief.industry], ["Positioning", brief.positioning], ["Location", brief.location], ["Target Customers", list(brief.targetCustomers)], ["Target Languages", (brief.targetLanguages ?? []).join(", ")], ["Target Markets", list(brief.targetMarkets)]];
   return {
     name: "General Information",
     widths: [24, 64, 28],
     grid: false,
     tab: "2B3038",
-    rows: [band("GENERAL INFORMATION", 3), [], ...facts.map(([k, v]) => [label(k), cell(v)]), ...rivals.map((r, i) => [label(i ? "" : "Competitor"), cell(r.name), cell(typeof r.visits === "number" ? `${short(r.visits)} sessions / month` : (r.visits ?? ""))]), [], ...(history ? [[null, cell(`Sessions: ${history.source}. Latest month: ${history.months.at(-1)}.`, NOTE)]] : [])],
+    rows: [band("GENERAL INFORMATION", 3), [], ...facts.map(([k, v]) => [label(k), cell(v)]), ...rivals.map((r, i) => [label(i ? "" : "Competitor"), cell(r.name), cell(typeof r.visits === "number" ? `${short(r.visits)} sessions / month` : (r.visits ?? ""))]), [], ...(measured.length ? [[null, cell(`For comparison, ${brief.client}: ${short(traffic.totalMonthly)} sessions / month. ${firstSentence(traffic.source)}.`, NOTE)]] : [])],
   };
 }
 
@@ -188,14 +190,16 @@ function technicalTab({ tech, words }) {
 
 /** Plain tables with one header row, which the web app recognises by their column names. */
 function dataTabs({ brief, traffic, rankings, keywords, history, backlinks }) {
-  const table = (name, header, rows, widths) => ({ name, widths, freeze: { rows: 1 }, tab: "9CA3AF", rows: [header.map((h) => ({ v: h, s: HEAD })), ...rows.map((r) => r.map((v) => (typeof v === "number" ? { v, s: { format: "#,##0" } } : (v ?? ""))))] });
+  // The app shows this under the section it fills, so the figures keep their origin.
+  const table = (name, header, rows, widths, source) => plainTable(name, [...header, "Source"], rows.map((r, i) => (i ? r : [...r, ...Array(header.length - r.length).fill(""), firstSentence(source)])), [...widths, 60]);
+  const plainTable = (name, header, rows, widths) => ({ name, widths, freeze: { rows: 1 }, tab: "9CA3AF", rows: [header.map((h) => ({ v: h, s: HEAD })), ...rows.map((r) => r.map((v) => (typeof v === "number" ? { v, s: { format: "#,##0" } } : (v ?? ""))))] });
   const site = `https://www.${brief.domain}`;
   const tabs = [];
-  if (traffic) tabs.push(table("Data - Traffic", ["Domain", "Organic Traffic", "Non-brand Traffic", "Keywords", "Keywords in Top 10"], [[brief.domain, traffic.totalMonthly, traffic.nonBrandMonthly, traffic.keywordsRanked, traffic.keywordsTop10], ...(history?.sites.slice(1).map((s) => [s.domain, s.visits.at(-1)]) ?? [])], [34, 16, 18, 12, 20]));
-  if (rankings) tabs.push(table("Data - Rankings", ["Keyword", "Search Volume", "Intent", ...rankings.sites.map((s) => s.domain)], rankings.rows.map((r) => [r.keyword, r.volume, r.intent, ...rankings.sites.map((s) => r.ranks[s.domain])]), [40, 15, 16, ...rankings.sites.map(() => 26)]));
-  if (keywords) tabs.push(table("Data - Keywords", ["Keyword", "Search Volume", "Intent", "Position", "URL", "Topic", "Subtopic"], keywords.keywords.map((k) => [k.keyword, k.volume, k.intent, k.position, k.position && k.url ? (k.url.startsWith("/") ? site + k.url : k.url) : "", k.category, k.subCategory]), [40, 15, 16, 10, 64, 26, 26]));
-  if (history) tabs.push(table("Data - History", ["Month", ...history.sites.map((s) => s.name)], history.months.map((m, i) => [m, ...history.sites.map((s) => s.visits[i])]), [12, ...history.sites.map(() => 26)]));
-  if (backlinks) tabs.push(table("Data - Backlinks", ["Site", "Address", `Authority (${backlinks.authority})`, "Referring sites", "Backlinks"], backlinks.sites.map((s) => [s.name, s.domain, s.authority, s.referringDomains, s.backlinks]), [32, 32, 40, 18, 16]));
+  if (traffic) tabs.push(table("Data - Traffic", ["Domain", "Organic Traffic", "Non-brand Traffic", "Keywords", "Keywords in Top 10"], [[brief.domain, traffic.totalMonthly, traffic.nonBrandMonthly, traffic.keywordsRanked, traffic.keywordsTop10], ...(traffic.competitors ?? []).map((c) => [c.domain, c.totalMonthly, null, c.keywordsRanked, c.keywordsTop10])], [34, 16, 18, 12, 20], traffic.source));
+  if (rankings) tabs.push(table("Data - Rankings", ["Keyword", "Search Volume", "Intent", ...rankings.sites.map((s) => s.domain)], rankings.rows.map((r) => [r.keyword, r.volume, r.intent, ...rankings.sites.map((s) => r.ranks[s.domain])]), [40, 15, 16, ...rankings.sites.map(() => 26)], rankings.source));
+  if (keywords) tabs.push(table("Data - Keywords", ["Keyword", "Search Volume", "Intent", "Position", "URL", "Topic", "Subtopic"], keywords.keywords.map((k) => [k.keyword, k.volume, k.intent, k.position, k.position && k.url ? (k.url.startsWith("/") ? site + k.url : k.url) : "", k.category, k.subCategory]), [40, 15, 16, 10, 64, 26, 26], keywords.source));
+  if (history) tabs.push(table("Data - History", ["Month", ...history.sites.map((s) => s.name)], history.months.map((m, i) => [m, ...history.sites.map((s) => s.visits[i])]), [12, ...history.sites.map(() => 26)], history.source));
+  if (backlinks) tabs.push(table("Data - Backlinks", ["Site", "Address", `Authority (${backlinks.authority})`, "Referring sites", "Backlinks"], backlinks.sites.map((s) => [s.name, s.domain, s.authority, s.referringDomains, s.backlinks]), [32, 32, 40, 18, 16], backlinks.source));
   return tabs;
 }
 

@@ -69,6 +69,9 @@ export function questions(market, domain, candidates = []) {
   if (rivals.length) {
     const targets = [domain, ...rivals.map((c) => c.domain)];
     list.push({ key: `history-${market.locationCode}-${market.language}-${targets.length}`, what: `Twelve months of traffic for ${targets.length} sites`, price: 0.12 + 0.0012 * targets.length, id: "dataforseo.dataforseo-labs-google-historical-bulk-traffic-estimation-live", path: "/dataforseo_labs/google/historical_bulk_traffic_estimation/live", task: { ...place, targets, item_types: ["organic"] }, fields: inResult(["items[].target", "items[].metrics.organic"]) });
+    // The latest month in the history comes from another moment than the client's total, so totals are asked the same way.
+    for (const c of rivals)
+      list.push({ key: `overview-${slug(c.domain)}`, what: `Organic traffic of ${c.domain}`, price: labs(1), id: "dataforseo.dataforseo-labs-google-domain-rank-overview-live", path: "/dataforseo_labs/google/domain_rank_overview/live", task: { ...place, target: c.domain }, fields: inResult(["items[].location_code", "items[].language_code", "items[].metrics.organic"]) });
     for (const t of targets)
       list.push({ key: `backlinks-${slug(t)}`, what: `Backlinks of ${t}`, free: true, price: 0.0025, id: "serpstat.web.backlinks.summary", params: { id: "1", method: "SerpstatBacklinksProcedure.getSummaryV2", params: { query: t } }, path: "/backlinks/summary/live", dfsPrice: 0.024, task: { target: t }, fields: ["result.data.sersptat_domain_rank", "result.data.referring_domains", "result.data.backlinks"] });
   }
@@ -86,6 +89,8 @@ function readKeywordRows(body, position) {
   });
 }
 const ideasOf = (body) => (body?.output?.keywords ? body.output.keywords.map((k) => k.value ?? k.keyword).filter(Boolean) : readKeywordRows(body).map((r) => r.keyword));
+
+const top10 = (o) => (o.pos_1 ?? 0) + (o.pos_2_3 ?? 0) + (o.pos_4_10 ?? 0);
 
 /** A keyword in "groups" is its text, or { keyword, url } when its page is known. */
 const word = (k) => (typeof k === "string" ? k : k.keyword);
@@ -111,15 +116,20 @@ export function build(raw, brief, market, date) {
     const ranked = firstResult(raw[`ranked-${locationCode}-${language}`]);
     if (!o) return null;
     const own = ranked ? sum(readKeywordRows(raw[`ranked-${locationCode}-${language}`], true).filter((r) => isOwn(r.keyword)).map((r) => r.visits)) : 0;
-    return { label, language, totalMonthly: Math.round(o.etv), nonBrandMonthly: ranked?.metrics?.organic ? Math.round(ranked.metrics.organic.etv - own) : null, keywordsRanked: o.count, keywordsTop10: (o.pos_1 ?? 0) + (o.pos_2_3 ?? 0) + (o.pos_4_10 ?? 0) };
+    return { label, language, totalMonthly: Math.round(o.etv), nonBrandMonthly: ranked?.metrics?.organic ? Math.round(ranked.metrics.organic.etv - own) : null, keywordsRanked: o.count, keywordsTop10: top10(o) };
   };
   const main = marketFigures(market.locationCode, market.language, country);
+  const rivals = (market.competitors ?? []).filter((c) => c.domain).map((c) => ({ ...c, domain: hostOf(c.domain) ?? c.domain }));
   if (main) {
     const { label, language, ...figures } = main;
     out.traffic = {
       source: `DataForSEO estimate of visits from Google in ${label} (${language}), ${day}. Non-brand leaves out searches with ${market.brandTerms.map((t) => `“${t}”`).join(", ")}${names.length ? " and the names of its own properties" : ""}`,
       ...figures,
       markets: [main, ...(market.moreMarkets ?? []).map((m) => marketFigures(m.locationCode, m.language, m.label)).filter(Boolean)],
+      competitors: rivals.flatMap((c) => {
+        const o = firstResult(raw[`overview-${slug(c.domain)}`])?.items?.[0]?.metrics?.organic;
+        return o ? [{ name: c.name, domain: c.domain, totalMonthly: Math.round(o.etv), keywordsRanked: o.count, keywordsTop10: top10(o) }] : [];
+      }),
     };
     if (out.traffic.markets.filter((m) => (market.moreMarkets ?? []).some((x) => x.label === m.label && x.locationCode === market.locationCode)).length)
       out.traffic.source += `. The ${country} columns are two languages of one country and share many searches, so don't add them up`;
@@ -132,7 +142,6 @@ export function build(raw, brief, market, date) {
 
   /* Who ranks: every search result page says where the client and each competitor stand */
   const serps = (market.serpKeywords ?? []).flatMap((keyword) => (raw[`serp-${slug(keyword)}`] ? [{ keyword, results: readSerp(raw[`serp-${slug(keyword)}`]) }] : []));
-  const rivals = (market.competitors ?? []).filter((c) => c.domain).map((c) => ({ ...c, domain: hostOf(c.domain) ?? c.domain }));
   if (serps.length) {
     const seen = new Map();
     for (const { results } of serps) for (const d of new Set(results.map((r) => r.domain))) seen.set(d, [...(seen.get(d) ?? []), Math.min(...results.filter((r) => r.domain === d).map((r) => r.rank))]);
