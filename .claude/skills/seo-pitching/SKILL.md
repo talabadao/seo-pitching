@@ -9,7 +9,7 @@ The tool's folder is `${CLAUDE_SKILL_DIR}/../../..`. Where this skill or a refer
 
 ## Rules that never bend
 1. **No invented figures.** Every number comes from a script, an export or a stated formula. Unknown means blank, with a note on what would fill it.
-2. **Every number has a source** next to it: `DataForSEO, <date>`, `Semrush export, <date>`, `Screaming Frog`, `GEO snapshot`.
+2. **Every number has a source** next to it: `DataForSEO, <date>`, `Google results, <date>`, `Semrush export, <date>`, `Screaming Frog`, `GEO snapshot`.
 3. **Forecasts come only from `scripts/forecast.mjs`.** To change one, change its inputs and run it again.
 4. **Technical issues use the ids** in `templates/screaming-frog/issue-taxonomy.json`.
 5. **Client data and keys stay private:** not in git, and only sent to the services listed here.
@@ -23,17 +23,24 @@ Read the request, then ask only for what is missing: the Asana task or a brief (
 
 **1. Brief** → `brief.json` (`schema/pitch-input.schema.json`). From Asana with `references/01-asana-input.md`, or from the written brief.
 
-**2. Client and competitors.** Read the client's site: services, page structure, positioning. Find competitors from who ranks: `scripts/dataforseo.mjs serp "<head keyword>"` on the main service keywords, plus any named in the brief. See `references/02-general-information.md`.
+**2. Client and competitors.** Read the client's site: services, page structure, positioning. Find competitors from who ranks, plus any named in the brief. See `references/02-general-information.md`.
 
-**3. Seed keywords, then stop.** Give a grouped seed list (`references/seed-keywords.md`) and ask them to run it in Semrush and send the export. If there is a Screaming Frog crawl to run, ask for that export now too. While you wait, do steps 4 and 8, which don't need it.
+**3. Market data.** Write `market.json` (`schema/market.schema.json`) and let the script ask. It needs `TREG_TOKEN`, or a DataForSEO login; no Semrush export. How to fill it in, step by step: `references/market-data.md`
+```bash
+node scripts/market-data.mjs output/<client-slug> --dry-run          # what is still to ask, and the price
+node scripts/market-data.mjs output/<client-slug> --max-cost 1       # asks it and writes the files
+```
+Say what a run will cost and wait for a yes, once per pitch. It writes `traffic.json`, `rankings.json`, `keywords.json`, `history.json` and `backlinks.json` for the steps below.
+
+Only without either key: give a grouped seed list (`references/seed-keywords.md`), ask them to run it in Semrush and send the export, and wait for it.
 
 ## Phase B: build it
 
 **4. General Information tab.** `references/02-general-information.md`
 
-**5. Keywords tab** → `keywords.json`: `{ "source", "keywords": [{ "category", "subCategory", "keyword", "volume", "type", "url" }] }`. Filter and group their Semrush export; never write a keyword list from memory. Copy volumes with a small script rather than by hand. `references/04-keywords.md`
+**5. Keywords tab** → `keywords.json`: `{ "source", "keywords": [{ "category", "subCategory", "keyword", "volume", "type", "url" }] }`. Choose and group the measured keywords in `market.json` under `groups` and run the script again: it fills in volumes, positions and pages. With a Semrush export, filter and group that instead, and copy volumes with a small script. Never write volumes from memory. `references/04-keywords.md`
 
-**6. Overview tab** → `traffic.json`: `{ "source", "nonBrandMonthly", "totalMonthly", "keywordsRanked", "keywordsTop10" }`, with `null` for anything not measured. Fill the challenges and goals last, from the other tabs. `references/03-overview.md`
+**6. Overview tab** → `traffic.json`: `{ "source", "nonBrandMonthly", "totalMonthly", "keywordsRanked", "keywordsTop10" }`, with `null` for anything not measured. `market-data.mjs` writes it. Fill the challenges and goals last, from the other tabs. `references/03-overview.md`
 
 **7. Performance Forecast tab** → `forecast.json`. `references/05-performance-forecast.md`
 ```bash
@@ -45,13 +52,16 @@ No measured baseline or volumes means no forecast.
 
 **9. Technical tab** → `tech.json`: `scripts/sf-import.mjs <export.csv> --out …`, or without an export `scripts/site-audit.mjs https://<site> --browser 12 --out …/audit`, then `sf-import.mjs` on its `issues.csv`. `references/06-technical.md`
 
-**10. Google Sheet.** Copy the master template, fill it and read a sample of each tab back to check it landed. `references/sheet-build.md`
+**10. Google Sheet.** Write the challenges, goals and technical jobs in `overview.json`, then build the workbook and upload it to Google Drive, where it becomes a Google Sheet. Read a sample of each tab back to check it landed. `references/sheet-build.md`
+```bash
+node scripts/pitch-sheet.mjs output/<client-slug>
+```
 
 **11. Editable proposal.** Write `summary.json`: `{ "summary", "keyTakeaway", "opportunities": [{ "title", "description" }] }`, two or three sentences each, using only figures already in the other files. Then:
 ```bash
 node scripts/proposal-data.mjs output/<client-slug>
 ```
-It checks sources and the forecast, and lists what is still missing. Fix what it refuses at the source; never edit `proposal-data.json`. They import that file in the Studio, or you add `--push` to create the draft there, if they say yes: it uploads the client's data to the team's Studio.
+It checks sources and the forecast, and lists what is still missing. Fix what it refuses at the source; never edit `proposal-data.json`. They import that file in the Studio, or you add `--push` to create the draft there, if they say yes: it uploads the client's data to the team's Studio. For the project itself in the web app, they paste the Sheet's link under **Semrush data > Sync from Sheet**: it reads the "Data - …" tabs.
 
 ## Hand over
 Give the Sheet link, the Studio draft or file, what is missing and why, and the three strongest points for the pitch, each with its number. Offer to put the Sheet link in the Asana task's **Pitching File** field with a short comment, and do it only after a yes.

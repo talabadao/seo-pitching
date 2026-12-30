@@ -1,4 +1,20 @@
-# Reference: Build the Google Sheet (clone master → fill)
+# Reference: Build the Google Sheet
+
+## The quick way: build it with the script
+`node scripts/pitch-sheet.mjs output/<client-slug>` writes `pitch.xlsx` from the client's files: the five tabs in the
+team's look, the "Data - …" tabs and a list of sources. No figure passes through your hands, and nobody needs access to
+the master template.
+
+1. Write the words in `overview.json` (format: top of the script). Every challenge names the tab its number comes from.
+2. Run the script and upload the file to Google Drive as `[SEO/GEO Proposal] <Client>`. It becomes a Google Sheet. If your
+   Drive tool can't send files, ask them to drag it into Drive and open it with Google Sheets.
+3. Read a few cells of each tab back, then add two line charts: "Data - History" on Overview, and the forecast columns on
+   Performance Forecast.
+4. The "Data - …" tabs keep their names and headers: the web app finds them by both. To sync, the Sheet has to be shared
+   as "Anyone with the link: Viewer". That is their decision; never change the sharing yourself.
+
+## The other way: copy the master template and fill it
+Use this when they want the master's exact layout.
 
 The output is a Google Sheet cloned from a **master template** and filled via the Google connector tools
 (no OAuth scripts needed — the member's Claude Code has Drive + Sheets connectors).

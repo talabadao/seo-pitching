@@ -16,12 +16,12 @@ Mirrors the master template's **Keywords** tab. Save the same rows as `output/<c
   Find matches from the `ranked-keywords`/site crawl; a blank here is a strong pitch point ("no page for this").
 
 ## How to build the list
-> **PRIMARY INPUT = the member's Semrush keyword export.** Do **not** generate a keyword list from scratch.
-> The team runs Semrush (Keyword Magic / Organic Research / competitor Organic Positions) and gives you the
-> export (CSV/XLSX or pasted). Your job is to **filter + cluster**, not invent. **If no keyword file has been
-> provided yet, pause and ask for it** before building this tab (an un-sourced list isn't acceptable).
+> **Input = measured keywords**, from `market-data.mjs` (`keyword-candidates.json`) or, if they prefer, from a Semrush
+> export. Your job is to **filter + cluster**, not invent: put your choice in `market.json` under `groups` and the
+> script writes `keywords.json` with volume, position and page. A keyword nobody measured doesn't go in. **With no key
+> and no export, pause and ask for one** (an un-sourced list isn't acceptable).
 
-1. **Ingest the Semrush keyword export** (keyword + volume, and where present intent/KD/URL). Keep Semrush's
+1. **With an export, ingest the Semrush keyword export** (keyword + volume, and where present intent/KD/URL). Keep Semrush's
    volumes verbatim and credit the source (`Source: Semrush, <date>`). See `data-sources.md` for ingesting
    screenshots vs CSV (CSV is far more reliable than OCR — ask for the CSV/XLSX when possible).
 2. **Filter to commercial/buyer intent** relevant to the client's core categories. Drop pure-informational,
@@ -32,7 +32,7 @@ Mirrors the master template's **Keywords** tab. Save the same rows as `output/<c
 4. Keep a small **Branded** group at the top (brand terms), but the pitch is about **non-branded** headroom —
    that's the growth story and the forecast input.
 
-**DataForSEO is supplementary**, not the source of the list: use it only to fill missing volumes
+**Next to a Semrush export, DataForSEO only fills gaps:** missing volumes
 (`search-volume "kw1,kw2,…"`), expand a thin seed (`keyword-ideas "<seed>"`), pull competitor-ranked keywords
 (`ranked-keywords <competitor-domain>`), or find the **Matched URL** for each keyword. Add localized variants
 (Bahasa/JP/ZH, etc.) when the market needs them — ideally from a Semrush export in that language.

@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // DataForSEO API client for the SEO/GEO pitching agent — zero dependencies (Node 18+ global fetch).
 //
-// Auth: HTTP Basic with DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD (set in .env or the shell).
-// Docs: https://docs.dataforseo.com/v3/   •   Base: https://api.dataforseo.com/v3
+// Key: TREG_TOKEN, or DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD (in your key file or the shell).
+// Docs: https://docs.dataforseo.com/v3/
+//
+// For a whole pitch use market-data.mjs, which collects everything at once. This is for single questions.
 //
 // This wraps the handful of endpoints the pitch workflow needs. Every command prints clean JSON on
 // stdout so the agent (or a pipe) can consume it; add --raw to see the full DataForSEO envelope, or
@@ -32,19 +34,9 @@
 //   node scripts/dataforseo.mjs serp "cheap accommodation sydney" --location Australia --depth 10
 
 import { loadEnv, parseArgs, writeJson } from "./lib/cli.mjs";
+import { askDataForSeo, readSerp } from "./lib/seo-api.mjs";
 
 loadEnv();
-
-const BASE = "https://api.dataforseo.com/v3";
-
-function authHeader() {
-  const login = process.env.DATAFORSEO_LOGIN;
-  const password = process.env.DATAFORSEO_PASSWORD;
-  if (!login || !password) {
-    throw new Error("DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD are not set. Run doctor.mjs --init and add them to your key file.");
-  }
-  return "Basic " + Buffer.from(`${login}:${password}`).toString("base64");
-}
 
 function locationLanguage(flags) {
   const out = {};
@@ -55,31 +47,17 @@ function locationLanguage(flags) {
   return out;
 }
 
-async function post(path, taskBody, flags) {
-  const url = `${BASE}${path}`;
-  const body = JSON.stringify([taskBody]); // DataForSEO expects an array of tasks
+async function post(path, task, flags) {
   if (flags["dry-run"]) {
-    console.log(JSON.stringify({ dryRun: true, method: "POST", url, body: JSON.parse(body) }, null, 2));
+    console.log(JSON.stringify({ dryRun: true, method: "POST", path: `/v3${path}`, body: [task] }, null, 2));
     process.exit(0);
   }
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { Authorization: authHeader(), "Content-Type": "application/json" },
-    body,
-  });
-  const json = await res.json();
-  if (!res.ok || json.status_code >= 40000) {
-    throw new Error(`DataForSEO error ${res.status} / ${json.status_code}: ${json.status_message || "unknown"}`);
-  }
-  return json;
+  return (await askDataForSeo(path, task)).body;
 }
 
 // Pull the first task's result array out of the standard envelope.
 function firstResult(json) {
-  const task = json?.tasks?.[0];
-  if (!task) return [];
-  if (task.status_code >= 40000) throw new Error(`Task error ${task.status_code}: ${task.status_message}`);
-  return task.result || [];
+  return json?.tasks?.[0]?.result || [];
 }
 
 function out(data, flags, full) {
@@ -157,11 +135,7 @@ async function keywordIdeas(seed, flags) {
 async function serp(keyword, flags) {
   const depth = Number(flags.depth || 10);
   const json = await post("/serp/google/organic/live/advanced", { keyword, depth, ...locationLanguage(flags) }, flags);
-  const items = firstResult(json)[0]?.items || [];
-  const rows = items
-    .filter((it) => it.type === "organic")
-    .slice(0, depth)
-    .map((it) => ({ rank: it.rank_group, domain: it.domain, url: it.url, title: it.title }));
+  const rows = readSerp(json).slice(0, depth);
   out({ keyword, results: rows }, flags, json);
 }
 

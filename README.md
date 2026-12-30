@@ -32,7 +32,9 @@ You need [Node.js](https://nodejs.org) 18 or newer. There is nothing else to ins
 | "Audit harbourlodge.com" | What is wrong with the website, on which pages, why it matters and how to fix it |
 | "Forecast organic traffic from 40 visits a month and 5,900 searches" | A 12-month organic and AI traffic forecast |
 
-A pitch pauses once: Claude gives you seed keywords, you run them in Semrush and send back the export.
+A pitch no longer needs a Semrush export: Claude looks up traffic, rankings, search volumes, competitors and backlinks,
+tells you what that costs first (usually under $0.50), and builds the Google Sheet from the answers. If you would rather
+use Semrush, send the export and it works from that.
 
 ## Which keys do I need?
 
@@ -40,7 +42,8 @@ A pitch pauses once: Claude gives you seed keywords, you run them in Semrush and
 | --- | --- |
 | `OPENAI_API_KEY` | GEO snapshot (ChatGPT) |
 | `SERPAPI_KEY` | GEO snapshot (Google AI Overview) |
-| `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Competitors, rankings and search volumes |
+| `TREG_TOKEN` | Traffic, rankings, search volumes, competitors and backlinks. One token from [treg](https://treg.to), with some free calls every day; the rest is paid from the balance there |
+| `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | The same, if you already have a DataForSEO account |
 | `PAGESPEED_API_KEY` | Loading speed in the site audit. Optional and free from Google |
 
 Each person uses their own. For the Google Sheet, turn on the Google Drive and Google Sheets connectors in Claude.

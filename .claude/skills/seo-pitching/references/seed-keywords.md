@@ -1,4 +1,6 @@
-# Reference: Seed Keywords (Phase A deliverable → the member runs these in Semrush)
+# Reference: Seed Keywords for Semrush
+
+Only when there is no key for live data: with one, `market-data.md` replaces this.
 
 Before the Keywords tab exists, you produce a **Seed Keyword list** for the member to paste into **Semrush**
 (Keyword Magic Tool / Organic Research), expand, and export. You do **not** finalize keywords here — you give

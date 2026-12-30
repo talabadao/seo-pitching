@@ -10,8 +10,11 @@ node scripts/forecast.mjs \
   --addressable <sum_of_target_keyword_volumes> \
   [--coverage 66] [--ctr 5.0] [--ai-share 33.3] [--cvr 2.5] [--baseline-ai 0] --json
 ```
-- `--baseline` = current non-branded organic visits/month (from Overview block B).
-- `--addressable` = sum of the Keywords tab cluster volumes (keep consistent with Tab 3).
+- `--baseline` = current non-branded organic visits/month (`nonBrandMonthly` in `traffic.json`).
+- `--addressable` = sum of the Keywords tab volumes (`market-data.mjs` prints it).
+- For the workbook, save this as `forecast.json` and a second run with `--coverage 80 --ctr 6.5` as
+  `forecast-optimistic.json`. When most visits come from the brand's name, compare the forecast with today's non-brand
+  visits, never with all past visits: the workbook keeps the two in separate columns.
 - Defaults (conservative, from the proven model): 66% Top-10 coverage by M12, 5.0% blended CTR,
   AI-Search = 33.3% of organic at M12, 2.5% enquiry CVR.
 

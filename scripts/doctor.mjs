@@ -10,6 +10,7 @@
 import { chmodSync, copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { ENV_FILES, ROOT, USER_ENV, isMain, loadEnv, parseArgs } from "./lib/cli.mjs";
+import { askFree } from "./lib/seo-api.mjs";
 
 const SERVICES = [
   {
@@ -33,15 +34,20 @@ const SERVICES = [
     },
   },
   {
-    name: "DataForSEO",
-    keys: ["DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD"],
-    unlocks: "competitors, rankings and search volumes",
-    get: "https://app.dataforseo.com/api-access",
+    name: "Search data",
+    keys: ["TREG_TOKEN"],
+    or: ["DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD"],
+    unlocks: "traffic, rankings, search volumes, competitors and backlinks, without a Semrush export",
+    get: "https://treg.to (or https://app.dataforseo.com/api-access)",
     check: async () => {
+      if (process.env.TREG_TOKEN) {
+        await askFree("treg.google.keywords.ideas", { keyword: "hotel" }, { freeOnly: true });
+        return "treg works";
+      }
       const auth = Buffer.from(`${process.env.DATAFORSEO_LOGIN}:${process.env.DATAFORSEO_PASSWORD}`).toString("base64");
       const d = await getJson("https://api.dataforseo.com/v3/appendix/user_data", { Authorization: `Basic ${auth}` });
       const left = d.tasks?.[0]?.result?.[0]?.money?.balance;
-      return `works${left === undefined ? "" : `, $${Number(left).toFixed(2)} left`}`;
+      return `DataForSEO works${left === undefined ? "" : `, $${Number(left).toFixed(2)} left`}`;
     },
   },
 ];
@@ -74,9 +80,9 @@ async function main() {
 
   let ready = 0;
   for (const s of SERVICES) {
-    const missing = s.keys.filter((k) => !process.env[k]);
+    const missing = s.or?.every((k) => process.env[k]) ? [] : s.keys.filter((k) => !process.env[k]);
     if (missing.length) {
-      console.log(`MISSING  ${s.name}: add ${missing.join(" and ")}. Needed for ${s.unlocks}. Get it at ${s.get}`);
+      console.log(`MISSING  ${s.name}: add ${missing.join(" and ")}${s.or ? `, or ${s.or.join(" and ")}` : ""}. Needed for ${s.unlocks}. Get it at ${s.get}`);
       continue;
     }
     if (flags.online) {

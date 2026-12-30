@@ -1,7 +1,7 @@
 # How it fits together
 
 ```
-brief ─► research + SERPs ─► seed keywords ─► (person runs Semrush) ─► keywords.json ─┐
+brief ─► market.json ─► market-data.mjs ─► traffic, rankings, keywords, history .json ─┐
                                                                                      ├─► Google Sheet (5 tabs)
 forecast.mjs ─► forecast.json     geo-snapshot.mjs ─► geo.json                         │
 site-audit.mjs ─► sf-import.mjs ─► tech.json  traffic.json   rankings.json ─────────────┴─► proposal-data.mjs

@@ -17,4 +17,5 @@
 - [x] The whole Screaming Frog issue library is in `issue-taxonomy.json`. Its pages were read once, on 28 Dec 2026, as
       robots.txt allows and without getting around any bot protection. New issues arrive with real exports
       (`sf-import.mjs --update-taxonomy`).
-- [ ] Build `rankings.json` straight from DataForSEO SERPs.
+- [x] `rankings.json`, traffic, volumes and competitors without Semrush: `scripts/market-data.mjs`.
+- [ ] Compare its figures with Semrush on two or three real clients, and note how far apart they are.

@@ -1,10 +1,10 @@
-# Reference: Data sources (DataForSEO + Semrush screenshots/CSV)
+# Reference: Data sources
 
-Two input channels, per the team's decision: **DataForSEO API** (primary, live) and **pasted Semrush
-screenshots / CSV** (fallback, and for data only Semrush has).
+Two input channels: **live data** through treg or DataForSEO (primary; `market-data.md` covers a whole pitch) and
+**pasted Semrush screenshots / CSV** (fallback, and for data only Semrush has).
 
 ## DataForSEO (`scripts/dataforseo.mjs`)
-Keys: `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` in your key file (see pitch-setup). All commands print JSON; add `--dry-run` to see
+For single questions. Key: `TREG_TOKEN`, or `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`, in your key file (see pitch-setup). All commands print JSON; add `--dry-run` to see
 the request without spending credits, `--raw` for the full envelope.
 
 | Command | Use |

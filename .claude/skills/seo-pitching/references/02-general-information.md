@@ -20,7 +20,7 @@ the whole pitch hangs on. Keep it short, factual, and sourced.
 ## Competitor discovery (how to find the competitor set)
 Find competitors **from the SERP**, not from the model's general knowledge. Method, in order:
 1. **Asana notes first** — if the task lists known competitors or "aspirational/benchmark" sites, start there.
-2. **SERP research (primary method).** Run the SERP for the client's **main product/service keywords** and
+2. **SERP research (primary method).** `market-data.mjs` does this for `serpKeywords` and writes `who-ranks.json`. By hand, run the SERP for the client's **main product/service keywords** and
    collect who actually ranks:
    ```
    node scripts/dataforseo.mjs serp "<main keyword>" --location <market> --depth 10
@@ -42,7 +42,7 @@ Competitor | <Competitor A> | 796 sessions / month
            | <Competitor B> | 1.2K sessions / month
            | <Competitor C> | 4.4K sessions / month
 ```
-Get sessions/month from `scripts/dataforseo.mjs domain-overview <competitor-domain>` (`organicTrafficEstimate`)
+Get sessions/month from `history.json` (latest month), `scripts/dataforseo.mjs domain-overview <competitor-domain>` (`organicTrafficEstimate`)
 or a pasted Semrush competitor screenshot (credit Semrush). Format large numbers as `1.2K`, `4.4K`. Leave
 blank if no data source (don't invent).
 
