@@ -4,7 +4,7 @@
 //   node scripts/pitch-sheet.mjs output/<client>      writes output/<client>/pitch.xlsx
 //
 // Upload it to Google Drive and it becomes a Google Sheet. It has the five pitch tabs, then the "Data - …" tabs that the
-// web app reads with "Sync from Sheet", and a list of sources. Only brief.json is required. The other files it uses:
+// web app reads with "Sync from Google Sheet", and a list of sources. Only brief.json is required. The other files it uses:
 // traffic, keywords, rankings, history, backlinks (from market-data.mjs), forecast and forecast-optimistic (forecast.mjs),
 // tech (sf-import.mjs), geo (geo-snapshot.mjs) and overview.json, which holds the words:
 //   { "challenges": { "content": [{ "text", "source" }], "technical": [{ "text", "source" }] }, "goals": ["…"],

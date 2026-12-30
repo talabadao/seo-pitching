@@ -10,8 +10,8 @@ the master template.
    Drive tool can't send files, ask them to drag it into Drive and open it with Google Sheets.
 3. Read a few cells of each tab back, then add two line charts: "Data - History" on Overview, and the forecast columns on
    Performance Forecast.
-4. The "Data - …" tabs keep their names and headers: the web app finds them by both. To sync, the Sheet has to be shared
-   as "Anyone with the link: Viewer". That is their decision; never change the sharing yourself.
+4. The "Data - …" tabs keep their names and headers: the web app finds them by both. It reads a private Sheet once they are
+   signed in with Google there, with an account that can open it. Never change a Sheet's sharing yourself.
 
 ## The other way: copy the master template and fill it
 Use this when they want the master's exact layout.

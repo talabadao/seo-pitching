@@ -61,7 +61,7 @@ node scripts/pitch-sheet.mjs output/<client-slug>
 ```bash
 node scripts/proposal-data.mjs output/<client-slug>
 ```
-It checks sources and the forecast, and lists what is still missing. Fix what it refuses at the source; never edit `proposal-data.json`. They import that file in the Studio, or you add `--push` to create the draft there, if they say yes: it uploads the client's data to the team's Studio. For the project itself in the web app, they paste the Sheet's link under **Semrush data > Sync from Sheet**: it reads the "Data - …" tabs.
+It checks sources and the forecast, and lists what is still missing. Fix what it refuses at the source; never edit `proposal-data.json`. They import that file in the Studio, or you add `--push` to create the draft there, if they say yes: it uploads the client's data to the team's Studio. For the project itself in the web app, they paste the Sheet's link under **Semrush data > Sync from Google Sheet**, then click **Fill with Claude**: it reads the "Data - …" tabs.
 
 ## Hand over
 Give the Sheet link, the Studio draft or file, what is missing and why, and the three strongest points for the pitch, each with its number. Offer to put the Sheet link in the Asana task's **Pitching File** field with a short comment, and do it only after a yes.
